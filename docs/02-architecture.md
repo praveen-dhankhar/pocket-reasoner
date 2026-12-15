@@ -23,8 +23,7 @@ pocket-reasoner/
 │   ├── make_splits.py             # writes data/splits/*.json (run once, commit)
 │   ├── run_eval.py                # CLI wrapper around eval.harness
 │   ├── summarize_results.py       # results/**/summary.json -> docs/11-results.md tables
-│   ├── merge_lora.py              # adapter + base -> merged FP16 safetensors
-│   ├── check_merge.py             # merged vs adapter: same answers on 50 prompts
+│   ├── merge_lora.py              # adapter + base -> merged FP16; checks 50 val answers; pushes
 │   ├── export_gguf.sh             # convert + quantize
 │   ├── export_mlc.sh              # convert_weight + gen_config
 │   └── bench_native.sh            # llama-bench + llama-server timing on the laptop

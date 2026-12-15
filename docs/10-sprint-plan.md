@@ -14,9 +14,9 @@ GPU budget (Kaggle, about 30 h/week): smoke ~0.5 h, baselines ~1 h, Run A a few 
   Acceptance: val = 500, test500 = 500, test200 ⊂ test500, no overlap between val and train rows; files committed.
 - [x] **T4 Rewards** (`04`): `rewards.py`, `tests/test_rewards.py`.
   Acceptance: all reward cases pass.
-- [ ] **T5 Eval harness** (`05`): backends `openai` and `hf`, `run_eval.py`, `summarize_results.py`, `docs/11-results.md` markers.
+- [x] **T5 Eval harness** (`05`): backends `openai` and `hf`, `run_eval.py`, `summarize_results.py`, `docs/11-results.md` markers.
   Acceptance: `--backend hf --model-path Qwen/Qwen3-0.6B --limit 5` runs and writes both output files. (Owner decision, Dec 16: model runs go to the Kaggle GPU, not the laptop CPU, so this check runs inside the `env_check` kernel.)
-- [ ] **T6 Kaggle setup** (`01`, `06`): API token, phone verification, Secrets (`HF_TOKEN`), a `baseline` kernel folder with `kernel-metadata.json`.
+- [x] **T6 Kaggle setup** (`01`, `06`): API token, phone verification, Secrets (`HF_TOKEN`), a `baseline` kernel folder with `kernel-metadata.json`.
   Acceptance: a tiny notebook pushed by CLI prints the GPU name and package versions. Working versions recorded in `training/kaggle/VERSIONS.md`.
 - [ ] **T7 Baselines** (Kaggle): Qwen3-0.6B, thinking off, on `val` and `test500`. Also thinking on, capped at 768 tokens, on `val200` (documents why thinking is off; `val200` instead of 50 problems reuses an existing subset and costs a few GPU minutes).
   Acceptance: `results/baselines/*/summary.json` exist; tables regenerated.
@@ -40,7 +40,7 @@ GPU budget (Kaggle, about 30 h/week): smoke ~0.5 h, baselines ~1 h, Run A a few 
 - [ ] **T13 Merge Run A and train Run B** (`06`, `07`): merge best Run A, push `...-0.6b-runA`, run `run_b.yaml` (120 steps), select best on `val`, run the step-count split check.
   Acceptance: Run B accuracy within the error bar of Run A with fewer mean tokens, or a written note on why not.
 - [ ] **T14 Merge Run B and export** (`07`): merged FP16, GGUF f16/Q8_0/Q4_K_M for Run B; Q4_K_M for base and Run A.
-  Acceptance: `check_merge.py` passes; all GGUF files load in `llama-server`.
+  Acceptance: the `merge_lora.py` check passes; all GGUF files load in `llama-server`.
 - [ ] **T15 Final accuracy numbers**: FP16 base/A/B on `test500` and `test200` (Kaggle); Q8_0 and Q4_K_M on `test200` (laptop `llama-server`, or llama.cpp CUDA on Kaggle if too slow).
   Acceptance: Q8_0 matches FP16 on the first 20 completions; tables regenerated.
 

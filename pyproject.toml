@@ -21,6 +21,7 @@ dependencies = [
 dev = [
     "pytest",
     "torch",   # hf eval backend
+    "peft",    # LoRA adapters: eval of checkpoints, merge_lora.py
     "kaggle",  # push notebooks, fetch outputs
     "six",     # kaggle 2.2.5 imports six but does not declare it
     "pyyaml",  # training configs (tests check them before GPU time)
