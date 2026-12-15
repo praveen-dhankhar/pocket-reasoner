@@ -13,4 +13,11 @@ Libraries change fast (CLAUDE.md rule 4). Record what actually ran, so a later b
 
 ## Training env: `install_train.sh` (smoke run)
 
-To fill from the smoke kernel's `versions.txt`.
+Smoke run passed (Dec 16 2026, smoke kernel version 3): 10 steps, ~2.5 s/step after a
+43 s first step (batch 4 x 256 tokens, 1 T4, no vLLM: `fast_inference` resolved to False).
+
+- torch 2.11.0+cu130 (Kaggle's, kept)
+- transformers 5.15.1, trl 1.13.0 (pinned by `install_train.sh`)
+- unsloth 2026.12.9, unsloth_zoo 2026.12.7 (from git, not pinned: if a later run breaks, pin these)
+- peft 0.21.2, accelerate 1.15.0, datasets 4.8.5
+- Trainable LoRA parameters: 20,185,088 of 616,235,008 (3.28%); adapter checkpoint 81 MB + 40 MB optimizer

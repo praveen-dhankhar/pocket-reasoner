@@ -154,7 +154,7 @@ Pick the GPU with `"machine_shape": "NvidiaTeslaT4"` in `kernel-metadata.json` (
 ## Smoke run (must pass before Run A)
 
 - 10 steps on Qwen3-0.6B with `smoke.yaml`.
-- Pass criteria: no errors; rewards are logged for every function; at least some correctness rewards are non-zero; the printed training prompt shows thinking off; a checkpoint appears on the Hub.
+- Pass criteria: no errors; rewards are logged for every function; at least some correctness rewards are non-zero; the printed training prompt shows thinking off; a checkpoint appears in the notebook output (`outputs/smoke/checkpoint-*`; no Hub, see the note above).
 
 ## What to watch during training
 

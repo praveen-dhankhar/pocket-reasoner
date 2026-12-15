@@ -24,10 +24,10 @@ GPU budget (Kaggle, about 30 h/week): smoke ~0.5 h, baselines ~1 h, Run A a few 
 
 ## Day 2 — Thu Dec 17: Run A
 
-- [ ] **T8 Training script and smoke run** (`06`): `training/grpo_train.py`, `configs/smoke.yaml`, `configs/run_a.yaml`, `training/kaggle/run_a/`.
+- [x] **T8 Training script and smoke run** (`06`): `training/grpo_train.py`, `configs/smoke.yaml`, `configs/run_a.yaml`, `training/kaggle/run_a/`.
   Acceptance: the 10-step smoke run meets every pass criterion in `06`.
 - [ ] **T9 Run A** (250 steps on Kaggle).
-  Acceptance: finishes or resumes cleanly; checkpoints on the Hub; reward and length curves saved; 10 sampled completions read and look sane.
+  Acceptance: finishes or resumes cleanly; checkpoints in the notebook output; reward and length curves saved; 10 sampled completions read and look sane.
 - [ ] **T10 Build llama.cpp and the MLC env locally** *(parallel)* (`07`).
   Acceptance: `llama-server` runs the official Qwen3-0.6B GGUF; `mlc_llm --help` works.
 - [ ] **T11 Web scaffold** *(parallel)* (`08`): Vite + TS app loading the **stock** `Qwen3-0.6B-q4f16_1-MLC` with thinking off, streaming, stats line.
