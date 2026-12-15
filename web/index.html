@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pocket Reasoner</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+      textarea { width: 100%; box-sizing: border-box; font: inherit; }
+      #samples button { margin: 0 0.25rem 0.5rem 0; }
+      #output { white-space: pre-wrap; background: #f4f4f4; padding: 0.75rem; min-height: 3rem; }
+      #status, #stats { color: #555; font-size: 0.9rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Pocket Reasoner</h1>
+    <p>A small math model running fully in your browser with WebGPU. Nothing is sent to a server.</p>
+    <p id="status">Checking WebGPU…</p>
+    <div id="samples"></div>
+    <textarea id="question" rows="5" placeholder="A grade-school math word problem"></textarea>
+    <p><button id="ask" disabled>Solve</button></p>
+    <div id="output"></div>
+    <p id="stats"></p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

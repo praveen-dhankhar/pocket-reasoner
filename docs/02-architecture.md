@@ -18,8 +18,7 @@ pocket-reasoner/
 │   └── eval/
 │       ├── __init__.py
 │       ├── backends.py            # OpenAIBackend (HTTP /v1/completions), HFBackend (in-process)
-│       ├── harness.py             # run_eval(): problems -> predictions.jsonl + summary.json
-│       └── metrics.py             # accuracy, stderr, token stats
+│       └── harness.py             # run_eval(): problems -> predictions.jsonl + summary.json; accuracy, stderr, token stats
 ├── scripts/
 │   ├── make_splits.py             # writes data/splits/*.json (run once, commit)
 │   ├── run_eval.py                # CLI wrapper around eval.harness
@@ -128,10 +127,11 @@ class Backend(Protocol):
 @dataclass
 class Generation:
     text: str
-    completion_tokens: int
     finish_reason: str        # "stop" or "length"
     latency_s: float
 ```
+
+The harness, not the backend, counts `completion_tokens` (see `05-eval-harness-spec.md`).
 
 ## Naming
 

@@ -1,0 +1,29 @@
+# Run A (docs/06): correctness + format rewards from the base model.
+base_model: Qwen/Qwen3-0.6B
+tokenizer: Qwen/Qwen3-0.6B       # always the base tokenizer (prompts, token counts)
+max_seq_length: 1280             # longest prompt (264 tokens) + 768 completion, with margin
+fast_inference: auto             # vLLM rollouts only if vLLM imports; else transformers
+gpu_memory_utilization: 0.6      # vLLM's share of GPU memory; lower it first on OOM
+lora_r: 32                       # RL needs little capacity (LoRA Without Regret)
+lora_alpha: 64
+rewards: [correctness, format]
+hub_repo: pocket-reasoner-0.6b-runA-ckpts
+grpo:                            # passed straight to trl.GRPOConfig
+  learning_rate: 5.0e-5          # LoRA wants ~10x full-FT LR; TRL's LoRA GRPO example
+  lr_scheduler_type: constant_with_warmup
+  warmup_steps: 10
+  num_generations: 8             # group size G; TRL default
+  per_device_train_batch_size: 8 # one question x 8 answers per micro-batch
+  gradient_accumulation_steps: 4 # 4 questions per optimizer step
+  max_completion_length: 768     # the public 0.6B GSM8K run used 768
+  loss_type: dr_grpo             # removes GRPO's length bias (Dr. GRPO); TRL default is dapo
+  scale_rewards: none            # Dr. GRPO: std scaling adds a question-difficulty bias
+  beta: 0.0                      # no KL term: no reference model, less memory
+  mask_truncated_completions: true  # DAPO: don't train on cut-off answers as if wrong
+  temperature: 1.0               # diversity within each group
+  max_steps: 250                 # the public 0.6B run plateaued after ~250 steps
+  save_steps: 50
+  logging_steps: 1
+  log_completions: true          # print sampled completions into the log
+  num_completions_to_print: 1
+  report_to: none

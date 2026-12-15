@@ -1,0 +1,28 @@
+# 10-step smoke run (docs/06). Must pass every criterion before Run A.
+base_model: Qwen/Qwen3-0.6B
+tokenizer: Qwen/Qwen3-0.6B       # always the base tokenizer (prompts, token counts)
+max_seq_length: 1280             # longest prompt (264 tokens) + 768 completion, with margin
+fast_inference: auto             # vLLM rollouts only if vLLM imports; else transformers
+gpu_memory_utilization: 0.6      # vLLM's share of GPU memory; lower it first on OOM
+lora_r: 32                       # RL needs little capacity (LoRA Without Regret)
+lora_alpha: 64
+rewards: [correctness, format]
+hub_repo: pocket-reasoner-0.6b-smoke-ckpts
+grpo:                            # passed straight to trl.GRPOConfig
+  learning_rate: 5.0e-5
+  lr_scheduler_type: constant
+  num_generations: 4
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 1
+  max_completion_length: 256     # short: the smoke run checks plumbing, not learning
+  loss_type: dr_grpo             # removes GRPO's length bias (Dr. GRPO); TRL default is dapo
+  scale_rewards: none            # Dr. GRPO: std scaling adds a question-difficulty bias
+  beta: 0.0                      # no KL term: no reference model, less memory
+  mask_truncated_completions: true  # DAPO: don't train on cut-off answers as if wrong
+  temperature: 1.0               # diversity within each group
+  max_steps: 10
+  save_steps: 5
+  logging_steps: 1
+  log_completions: true          # print sampled completions into the log
+  num_completions_to_print: 1
+  report_to: none

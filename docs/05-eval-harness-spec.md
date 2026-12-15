@@ -5,7 +5,7 @@ One harness evaluates every model, checkpoint and precision. If two numbers in t
 ## Principles
 
 1. **The harness renders prompts, not the server.** It builds the prompt string with `prompt.render_prompt()` (Qwen3 chat template, thinking off) and sends it to a plain completions endpoint. vLLM and `llama-server` therefore receive byte-identical prompts.
-2. **Greedy decoding.** Temperature 0, max 768 new tokens, stop at `<|im_end|>`.
+2. **Greedy decoding.** Temperature 0, repetition penalty 1.0, max 768 new tokens, stop at `<|im_end|>`. The penalty is sent explicitly because `llama-server` defaults to 1.1, which changes even greedy output.
 3. **Every run writes files.** Nothing lives only in a notebook's output.
 
 ## Backends
@@ -16,7 +16,7 @@ One harness evaluates every model, checkpoint and precision. If two numbers in t
 | `hf` | Kaggle | In-process `transformers` batched `generate`. Fallback when vLLM won't install on a T4. Slower but dependable. |
 | `vllm` (optional) | Kaggle | In-process `vllm.LLM`. Fastest when it works. Also used to score LoRA checkpoints. |
 
-All backends return `Generation(text, completion_tokens, finish_reason, latency_s)`. `completion_tokens` comes from the server's `usage` field when available, otherwise by tokenizing the text. `finish_reason == "length"` means truncated.
+All backends return `Generation(text, finish_reason, latency_s)`. The harness counts `completion_tokens` itself by re-tokenizing `text` with the base tokenizer, for every backend. Server `usage` fields are not used: they disagree on whether the EOS token counts, and re-tokenizing gives the same count the training length reward uses (`04-rewards-spec.md`). `finish_reason == "length"` means truncated.
 
 For the `openai` backend send requests one at a time when measuring latency (native benchmarks), and with modest concurrency (for example 4) when measuring accuracy only.
 
@@ -61,7 +61,7 @@ python scripts/run_eval.py \
 {
   "model_name": "pr-0.6b-runB-Q4_K_M",
   "backend": "openai",
-  "dataset": "gsm8k", "split": "test", "subset": "test200", "n": 200,
+  "dataset": "gsm8k", "split": "test", "subset": "test200", "limit": null, "n": 200,
   "accuracy": 0.705, "stderr": 0.032,
   "mean_completion_tokens": 151.2, "median_completion_tokens": 139,
   "pct_truncated": 0.5, "pct_unparseable": 1.0, "pct_format_ok": 98.5,
@@ -94,7 +94,7 @@ For the quantization comparison, also run FP16 on `test200` so all precisions sh
 
 ## Summaries
 
-`scripts/summarize_results.py` walks `results/**/summary.json` and regenerates the tables between `<!-- BEGIN:... -->` and `<!-- END:... -->` markers in `docs/11-results.md`. It never edits text outside the markers.
+`scripts/summarize_results.py` walks `results/**/summary.json` and regenerates the tables between `<!-- BEGIN:... -->` and `<!-- END:... -->` markers in `docs/11-results.md`. It never edits text outside the markers, and skips runs made with `--limit` (debug runs).
 
 ## Milestone 2 additions
 

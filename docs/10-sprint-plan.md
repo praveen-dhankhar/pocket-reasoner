@@ -6,19 +6,19 @@ GPU budget (Kaggle, about 30 h/week): smoke ~0.5 h, baselines ~1 h, Run A a few 
 
 ## Day 1 — Wed Dec 16: foundations and baseline
 
-- [ ] **T1 Scaffold the repo** (`02-architecture.md`): `pyproject.toml` with `[dev]` extras, `src/pocket_reasoner/`, `tests/`, `scripts/`, `training/`, `results/`, `.gitignore` (include `.env`, `build/`, `*.gguf`), `.env.example`, README stub.
+- [x] **T1 Scaffold the repo** (`02-architecture.md`): `pyproject.toml` with `[dev]` extras, `src/pocket_reasoner/`, `tests/`, `scripts/`, `training/`, `results/`, `.gitignore` (include `.env`, `build/`, `*.gguf`), `.env.example`, README stub.
   Acceptance: `pip install -e ".[dev]"` works; `pytest -q` runs.
-- [ ] **T2 Prompt and answer parsing** (`03`, `04`): `prompt.py`, `answer.py`, `tests/test_answer.py`, `tests/test_prompt.py`.
+- [x] **T2 Prompt and answer parsing** (`03`, `04`): `prompt.py`, `answer.py`, `tests/test_answer.py`, `tests/test_prompt.py`.
   Acceptance: all parsing cases in `04` pass; every GSM8K gold answer parses; rendered prompt shows thinking off.
-- [ ] **T3 Fixed splits** (`03`): `scripts/make_splits.py`, `data/splits/*.json`, `tests/test_splits.py`.
+- [x] **T3 Fixed splits** (`03`): `scripts/make_splits.py`, `data/splits/*.json`, `tests/test_splits.py`.
   Acceptance: val = 500, test500 = 500, test200 ⊂ test500, no overlap between val and train rows; files committed.
-- [ ] **T4 Rewards** (`04`): `rewards.py`, `tests/test_rewards.py`.
+- [x] **T4 Rewards** (`04`): `rewards.py`, `tests/test_rewards.py`.
   Acceptance: all reward cases pass.
 - [ ] **T5 Eval harness** (`05`): backends `openai` and `hf`, `run_eval.py`, `summarize_results.py`, `docs/11-results.md` markers.
-  Acceptance: `--backend hf --model-path Qwen/Qwen3-0.6B --limit 5` runs on the laptop CPU and writes both output files.
+  Acceptance: `--backend hf --model-path Qwen/Qwen3-0.6B --limit 5` runs and writes both output files. (Owner decision, Dec 16: model runs go to the Kaggle GPU, not the laptop CPU, so this check runs inside the `env_check` kernel.)
 - [ ] **T6 Kaggle setup** (`01`, `06`): API token, phone verification, Secrets (`HF_TOKEN`), a `baseline` kernel folder with `kernel-metadata.json`.
   Acceptance: a tiny notebook pushed by CLI prints the GPU name and package versions. Working versions recorded in `training/kaggle/VERSIONS.md`.
-- [ ] **T7 Baselines** (Kaggle): Qwen3-0.6B, thinking off, on `val` and `test500`. Also thinking on, capped at 768 tokens, on 50 `val` problems (documents why thinking is off).
+- [ ] **T7 Baselines** (Kaggle): Qwen3-0.6B, thinking off, on `val` and `test500`. Also thinking on, capped at 768 tokens, on `val200` (documents why thinking is off; `val200` instead of 50 problems reuses an existing subset and costs a few GPU minutes).
   Acceptance: `results/baselines/*/summary.json` exist; tables regenerated.
 - [ ] **Owner reading (2–3 h):** The Illustrated DeepSeek-R1, DeepSeekMath's GRPO section, Dr. GRPO (`13-reading-list.md`).
 

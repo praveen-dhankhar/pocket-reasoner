@@ -104,6 +104,15 @@ trainer.train(resume_from_checkpoint=cfg.get("resume_from"))
 
 The thinking-off chat template must apply to training prompts too (see `03-prompt-and-data-spec.md`).
 
+**As built (T8, Dec 16):**
+
+- Training prompts are **pre-rendered strings** from `prompt.render_prompt()` with the base tokenizer (`data.load_grpo_train`), not chat messages. Training and eval prompts are then byte-identical whatever TRL/Unsloth version does with chat templates. TRL treats them as "standard" format and passes rewards plain-string completions; `rewards._text` accepts both.
+- Each YAML's `grpo:` section is passed straight to `GRPOConfig(**cfg["grpo"])`, so keys are TRL's own names. `check_config()` (run by `tests/test_configs.py`) catches bad batch/generation ratios and a `max_seq_length` too small for the longest prompt (264 tokens) plus `max_completion_length`.
+- `fast_inference: auto` turns vLLM rollouts on only if vLLM imports. Unsloth's notebooks note no vLLM build supports the T4.
+- Checkpoints go to a private `<hf-user>/pocket-reasoner-0.6b-<run>-ckpts` repo with `hub_strategy="all_checkpoints"`, so `eval_checkpoints` can score every saved step, not just the latest. `<hf-user>` comes from `whoami()` on `HF_TOKEN`.
+- `fp16`/`bf16` are set from `unsloth.is_bfloat16_supported()` (fp16 on T4).
+- Kaggle installs: `training/kaggle/install_train.sh` mirrors Unsloth's T4 install cell (keeps Kaggle's torch; `transformers==5.15.1`, `trl==1.13.0`, Unsloth from git). Pin exact versions in `VERSIONS.md` after the smoke run passes.
+
 ## Kaggle workflow
 
 Each run is a folder under `training/kaggle/` containing a notebook (or script) and `kernel-metadata.json`:
@@ -140,7 +149,7 @@ kaggle kernels status <kaggle-user>/pocket-reasoner-run-a
 kaggle kernels output <kaggle-user>/pocket-reasoner-run-a -p results/runs/pr-0.6b-runA/kaggle_output
 ```
 
-Check `kaggle kernels push --help` for the option that picks the GPU type (T4 vs P100). Attach the Kaggle Secrets to the kernel once in the Kaggle UI. If CLI pushing gives trouble, upload the notebook manually; don't burn hours on it.
+Pick the GPU with `"machine_shape": "NvidiaTeslaT4"` in `kernel-metadata.json` (or `kaggle kernels push --accelerator NvidiaTeslaT4`); that gives two T4s. The P100 is retired on Kaggle (CLI 2.2.5). Kernels here are Python scripts (`kernel_type: script`), not notebooks: they diff cleanly in git. Attach the Kaggle Secrets to the kernel once in the Kaggle UI. If CLI pushing gives trouble, upload the notebook manually; don't burn hours on it.
 
 ## Smoke run (must pass before Run A)
 

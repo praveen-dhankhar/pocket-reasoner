@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pocket-reasoner"
+version = "0.1.0"
+description = "GRPO-trained small Qwen3 for short, checkable grade-school math, run offline."
+requires-python = ">=3.10"
+# Unpinned on purpose: Kaggle installs this package with --no-deps on top of
+# the Unsloth/TRL stack, so pins here would only fight that stack.
+dependencies = [
+    "datasets",
+    "transformers",
+    "jinja2",  # apply_chat_template renders the Qwen3 Jinja template
+    "huggingface_hub",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "torch",   # hf eval backend
+    "kaggle",  # push notebooks, fetch outputs
+    "six",     # kaggle 2.2.5 imports six but does not declare it
+    "pyyaml",  # training configs (tests check them before GPU time)
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: downloads GSM8K or a tokenizer from the Hugging Face Hub"]
