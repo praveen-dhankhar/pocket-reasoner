@@ -1,0 +1,23 @@
+{
+  "model_name": "qwen3-0.6b-base",
+  "backend": "hf",
+  "dataset": "gsm8k",
+  "split": "train",
+  "subset": "val",
+  "limit": null,
+  "n": 500,
+  "accuracy": 0.456,
+  "stderr": 0.0223,
+  "mean_completion_tokens": 99.9,
+  "median_completion_tokens": 92.0,
+  "pct_truncated": 0.2,
+  "pct_unparseable": 1.8,
+  "pct_format_ok": 98.2,
+  "median_latency_s": 0.397,
+  "max_tokens": 768,
+  "temperature": 0.0,
+  "thinking": false,
+  "git_commit": "d50ab71",
+  "timestamp": "2026-12-15T22:25:53+00:00",
+  "notes": ""
+}

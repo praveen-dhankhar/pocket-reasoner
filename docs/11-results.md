@@ -13,10 +13,9 @@ Standard error at accuracy p on n problems: sqrt(p(1 − p)/n). About ±2 points
 <!-- BEGIN:accuracy -->
 | Model | Subset | n | Accuracy | ± SE | Mean tokens | % truncated | % unparseable |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Qwen3-0.6B base (thinking off) | test500 |  |  |  |  |  |  |
-| Qwen3-0.6B base (thinking on, 768 cap) | val (50) |  |  |  |  |  |  |
-| pr-0.6b-runA | test500 |  |  |  |  |  |  |
-| pr-0.6b-runB | test500 |  |  |  |  |  |  |
+| qwen3-0.6b-base | test500 | 500 | 43.4 | 2.2 | 103 | 0.8 | 3.8 |
+| qwen3-0.6b-base-thinking | val200 | 200 | 66.5 | 3.3 | 493 | 22.5 | 23.5 |
+| qwen3-0.6b-base | val | 500 | 45.6 | 2.2 | 100 | 0.2 | 1.8 |
 <!-- END:accuracy -->
 
 ## 2. Validation (checkpoint selection)
