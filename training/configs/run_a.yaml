@@ -7,7 +7,6 @@ gpu_memory_utilization: 0.6      # vLLM's share of GPU memory; lower it first on
 lora_r: 32                       # RL needs little capacity (LoRA Without Regret)
 lora_alpha: 64
 rewards: [correctness, format]
-hub_repo: pocket-reasoner-0.6b-runA-ckpts
 grpo:                            # passed straight to trl.GRPOConfig
   learning_rate: 5.0e-5          # LoRA wants ~10x full-FT LR; TRL's LoRA GRPO example
   lr_scheduler_type: constant_with_warmup

@@ -109,7 +109,7 @@ The thinking-off chat template must apply to training prompts too (see `03-promp
 - Training prompts are **pre-rendered strings** from `prompt.render_prompt()` with the base tokenizer (`data.load_grpo_train`), not chat messages. Training and eval prompts are then byte-identical whatever TRL/Unsloth version does with chat templates. TRL treats them as "standard" format and passes rewards plain-string completions; `rewards._text` accepts both.
 - Each YAML's `grpo:` section is passed straight to `GRPOConfig(**cfg["grpo"])`, so keys are TRL's own names. `check_config()` (run by `tests/test_configs.py`) catches bad batch/generation ratios and a `max_seq_length` too small for the longest prompt (264 tokens) plus `max_completion_length`.
 - `fast_inference: auto` turns vLLM rollouts on only if vLLM imports. Unsloth's notebooks note no vLLM build supports the T4.
-- Checkpoints go to a private `<hf-user>/pocket-reasoner-0.6b-<run>-ckpts` repo with `hub_strategy="all_checkpoints"`, so `eval_checkpoints` can score every saved step, not just the latest. `<hf-user>` comes from `whoami()` on `HF_TOKEN`.
+- No Hub and no Kaggle Secrets during training (changed Dec 16: `get_secret` returned HTTP 400 in every CLI-pushed kernel). Checkpoints are written to `/kaggle/working/outputs/<config>/checkpoint-N`, so they become the notebook's output. Later kernels list the training kernel in `kernel_sources` and find checkpoints under `/kaggle/input` (`training/kaggle/kaggle_io.py`). Kernels that need merged Run A rebuild it from the chosen checkpoint in seconds. Hub uploads happen once, at export, from the laptop. The sketch above still shows the original Hub settings; `grpo_train.py` drops them.
 - `fp16`/`bf16` are set from `unsloth.is_bfloat16_supported()` (fp16 on T4).
 - Kaggle installs: `training/kaggle/install_train.sh` mirrors Unsloth's T4 install cell (keeps Kaggle's torch; `transformers==5.15.1`, `trl==1.13.0`, Unsloth from git). Pin exact versions in `VERSIONS.md` after the smoke run passes.
 
@@ -136,10 +136,10 @@ Each run is a folder under `training/kaggle/` containing a notebook (or script) 
 Notebook cells:
 
 1. Install pinned packages (from `training/kaggle/VERSIONS.md`), then `git clone https://github.com/<gh-user>/pocket-reasoner` and `pip install -e ./pocket-reasoner` (use a GitHub token from Kaggle Secrets for a private repo).
-2. Read `HF_TOKEN` (and `WANDB_API_KEY`) from Kaggle Secrets; log in to the Hub.
+2. (As built: no secrets; see the Hub note above.)
 3. Print the GPU, package versions and one rendered training prompt.
 4. Run `python pocket-reasoner/training/grpo_train.py --config pocket-reasoner/training/configs/run_a.yaml`.
-5. Copy logs and `trainer_state.json` to `/kaggle/working` so `kaggle kernels output` can fetch them.
+5. As built: `--output-dir /kaggle/working/outputs/<config>`, so checkpoints, `trainer_state.json` and `versions.txt` are all notebook output.
 
 Commands (laptop):
 
@@ -149,7 +149,7 @@ kaggle kernels status <kaggle-user>/pocket-reasoner-run-a
 kaggle kernels output <kaggle-user>/pocket-reasoner-run-a -p results/runs/pr-0.6b-runA/kaggle_output
 ```
 
-Pick the GPU with `"machine_shape": "NvidiaTeslaT4"` in `kernel-metadata.json` (or `kaggle kernels push --accelerator NvidiaTeslaT4`); that gives two T4s. The P100 is retired on Kaggle (CLI 2.2.5). Kernels here are Python scripts (`kernel_type: script`), not notebooks: they diff cleanly in git. Attach the Kaggle Secrets to the kernel once in the Kaggle UI. If CLI pushing gives trouble, upload the notebook manually; don't burn hours on it.
+Pick the GPU with `"machine_shape": "NvidiaTeslaT4"` in `kernel-metadata.json` (or `kaggle kernels push --accelerator NvidiaTeslaT4`); that gives two T4s. The P100 is retired on Kaggle (CLI 2.2.5). Kernels here are Python scripts (`kernel_type: script`), not notebooks: they diff cleanly in git. No Kaggle Secrets are needed (see the Hub note above). If CLI pushing gives trouble, upload the notebook manually; don't burn hours on it.
 
 ## Smoke run (must pass before Run A)
 

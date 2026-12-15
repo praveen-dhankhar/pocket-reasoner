@@ -1,13 +1,14 @@
-"""Kaggle T9: GRPO Run A, 250 steps (docs/06). Needs the HF_TOKEN Kaggle Secret attached."""
+"""Kaggle T9: GRPO Run A, 250 steps (docs/06).
 
-import os
-import shutil
+No secrets: checkpoints land in /kaggle/working/outputs/run_a and become this notebook's
+output, which later kernels attach via kernel_sources (see kaggle_io.py).
+"""
+
 import subprocess
-from pathlib import Path
 
 CONFIG = "run_a"
 REPO = "https://github.com/praveen-dhankhar/pocket-reasoner.git"
-CODE = "/tmp/pocket-reasoner"  # outside /kaggle/working so it isn't downloaded as output
+CODE = "/tmp/pocket-reasoner"  # outside /kaggle/working so it isn't saved as output
 WORK = "/kaggle/working"
 
 
@@ -16,21 +17,10 @@ def sh(cmd: str) -> None:
     subprocess.run(cmd, shell=True, check=True)
 
 
-from kaggle_secrets import UserSecretsClient  # noqa: E402
-
-os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")  # never printed
-
 sh(f"git clone --depth 1 {REPO} {CODE}")
 sh(f"bash {CODE}/training/kaggle/install_train.sh {CODE}")
 sh("nvidia-smi --query-gpu=name,memory.total --format=csv")
 sh("pip list 2>/dev/null | grep -i -E '^(torch|transformers|trl|unsloth|unsloth_zoo|vllm|peft|datasets|accelerate) '"
    f" | tee {WORK}/versions.txt")
-try:
-    sh(f"python {CODE}/training/grpo_train.py --config {CODE}/training/configs/{CONFIG}.yaml "
-       f"--output-dir /tmp/outputs/{CONFIG}")
-finally:
-    # Curves live in trainer_state.json; the checkpoints themselves are on the Hub.
-    for state in Path(f"/tmp/outputs/{CONFIG}").glob("*/trainer_state.json"):
-        dest = Path(WORK, CONFIG, state.parent.name)
-        dest.mkdir(parents=True, exist_ok=True)
-        shutil.copy(state, dest)
+sh(f"python {CODE}/training/grpo_train.py --config {CODE}/training/configs/{CONFIG}.yaml "
+   f"--output-dir {WORK}/outputs/{CONFIG}")

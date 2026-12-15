@@ -1,22 +1,20 @@
 """Kaggle T12: score every saved checkpoint of a run on val (500), greedy (docs/06).
 
-Edit MODEL_NAME / BASE / CKPT_REPO for Run B. Needs the HF_TOKEN Kaggle Secret
-(checkpoint repos are private). Then on the laptop:
+Set RUN. kernel-metadata.json "kernel_sources" must list that run's training kernel
+(for run_b also run-a, plus best_checkpoint.txt for Run A committed). No secrets. Then on the laptop:
 
     kaggle kernels output praveendhankhar13/pocket-reasoner-eval-checkpoints -p /tmp/kout
     cp -R /tmp/kout/results/. results/
     python scripts/select_checkpoint.py results/runs/pr-0.6b-runA
 """
 
-import os
 import subprocess
+import sys
 from pathlib import Path
 
-MODEL_NAME = "pr-0.6b-runA"
-BASE = "Qwen/Qwen3-0.6B"  # Run B: "HF_USER/pocket-reasoner-0.6b-runA" (merged Run A)
-CKPT_REPO = "HF_USER/pocket-reasoner-0.6b-runA-ckpts"
+RUN = "run_a"
 REPO = "https://github.com/praveen-dhankhar/pocket-reasoner.git"
-CODE = "/tmp/pocket-reasoner"  # outside /kaggle/working so it isn't downloaded as output
+CODE = "/tmp/pocket-reasoner"  # outside /kaggle/working so it isn't saved as output
 WORK = "/kaggle/working"
 
 
@@ -25,31 +23,26 @@ def sh(cmd: str) -> None:
     subprocess.run(cmd, shell=True, check=True)
 
 
-from kaggle_secrets import UserSecretsClient  # noqa: E402
-
-os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")  # never printed
-
 sh(f"git clone --depth 1 {REPO} {CODE}")
 sh(f"pip install -q -e {CODE} peft")
 sh(f"mkdir -p {WORK}/logs")
+sys.path.insert(0, f"{CODE}/training/kaggle")
+from huggingface_hub import snapshot_download  # noqa: E402
+from kaggle_io import MODEL_NAMES, checkpoints, merged_run_a  # noqa: E402
 
-from huggingface_hub import snapshot_download, whoami  # noqa: E402
-
-user = whoami()["name"]
-base = BASE.replace("HF_USER", user)
-# Adapters only: optimizer states would multiply the download for nothing.
-local = snapshot_download(CKPT_REPO.replace("HF_USER", user), allow_patterns=["checkpoint-*/adapter_*"])
-ckpts = sorted(Path(local).glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[1]))
+model_name = MODEL_NAMES[RUN]
+snapshot_download("Qwen/Qwen3-0.6B")  # once, so parallel evals don't race on the cache
+base = "Qwen/Qwen3-0.6B" if RUN == "run_a" else merged_run_a(CODE)  # what the LoRA was trained on
+ckpts = checkpoints(RUN)
 print("checkpoints:", [c.name for c in ckpts], flush=True)
-snapshot_download(base)  # once, so parallel evals don't race on the cache
 
 
 def eval_cmd(ckpt: Path, gpu: int) -> str:
     return (
         f"CUDA_VISIBLE_DEVICES={gpu} python {CODE}/scripts/run_eval.py --backend hf "
-        f"--model-path {base} --adapter-path {ckpt} --model-name {MODEL_NAME}@{ckpt.name} "
+        f"--model-path {base} --adapter-path {ckpt} --model-name {model_name}@{ckpt.name} "
         f"--split train --subset val --batch-size 32 "
-        f"--out {WORK}/results/runs/{MODEL_NAME}/checkpoints/{ckpt.name} "
+        f"--out {WORK}/results/runs/{model_name}/checkpoints/{ckpt.name} "
         f"> {WORK}/logs/{ckpt.name}.log 2>&1"
     )
 

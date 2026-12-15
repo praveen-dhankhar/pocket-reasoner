@@ -10,6 +10,8 @@
   "machine_shape": "NvidiaTeslaT4",
   "dataset_sources": [],
   "competition_sources": [],
-  "kernel_sources": [],
+  "kernel_sources": [
+    "praveendhankhar13/pocket-reasoner-run-a"
+  ],
   "model_sources": []
 }

@@ -16,7 +16,7 @@ GPU budget (Kaggle, about 30 h/week): smoke ~0.5 h, baselines ~1 h, Run A a few 
   Acceptance: all reward cases pass.
 - [x] **T5 Eval harness** (`05`): backends `openai` and `hf`, `run_eval.py`, `summarize_results.py`, `docs/11-results.md` markers.
   Acceptance: `--backend hf --model-path Qwen/Qwen3-0.6B --limit 5` runs and writes both output files. (Owner decision, Dec 16: model runs go to the Kaggle GPU, not the laptop CPU, so this check runs inside the `env_check` kernel.)
-- [x] **T6 Kaggle setup** (`01`, `06`): API token, phone verification, Secrets (`HF_TOKEN`), a `baseline` kernel folder with `kernel-metadata.json`.
+- [x] **T6 Kaggle setup** (`01`, `06`): API token, phone verification, Secrets (`HF_TOKEN`), a `baseline` kernel folder with `kernel-metadata.json`. (Dec 16: Kaggle Secrets failed in CLI-pushed kernels, so no kernel uses them; docs/06.)
   Acceptance: a tiny notebook pushed by CLI prints the GPU name and package versions. Working versions recorded in `training/kaggle/VERSIONS.md`.
 - [ ] **T7 Baselines** (Kaggle): Qwen3-0.6B, thinking off, on `val` and `test500`. Also thinking on, capped at 768 tokens, on `val200` (documents why thinking is off; `val200` instead of 50 problems reuses an existing subset and costs a few GPU minutes).
   Acceptance: `results/baselines/*/summary.json` exist; tables regenerated.

@@ -13,7 +13,7 @@ Check here before changing code when something looks wrong.
 | Runaway reasoning | % truncated climbs; length near 768 | Keep thinking off; keep `mask_truncated_completions=True`; start Run B earlier |
 | Environment clashes | Unsloth / vLLM / TRL / transformers version errors on T4 | Start from a working Unsloth GRPO notebook; pin versions once it runs (`VERSIONS.md`); separate training and export envs; set `fast_inference=False` if vLLM breaks; rent an L4 for the final run (ask owner) |
 | Out of memory on T4 | CUDA OOM during generation | Lower `gpu_memory_utilization`; `num_generations` 4; `max_completion_length` 512 |
-| Session time limits | Kaggle/Colab disconnects mid-run | Checkpoints every 50 steps pushed to the Hub (`hub_strategy="checkpoint"`); resume with `resume_from_checkpoint` |
+| Session time limits | Kaggle/Colab disconnects mid-run | Checkpoints every 50 steps saved as notebook output (`/kaggle/working/outputs`); keep each session's steps under the 12 h limit, and resume in a new kernel that attaches the old output (`--resume-from`) |
 | Test-set leakage | A choice was made after looking at test numbers | Re-decide on `val` only; note it in `11-results.md` |
 | Prompt mismatch across backends | Q8_0 completions differ a lot from FP16; many unparseable answers | Harness renders the prompt itself and uses `/v1/completions`; print and diff the rendered prompts |
 | Thinking turns back on | Output starts with long `<think>` content | Check `enable_thinking=False` in every path: training, harness, WebLLM |
@@ -44,7 +44,7 @@ Set `fast_inference=False` and continue with HF generation. Slower but works. No
 ### `kaggle kernels push` fails
 
 - 400 errors often mean the `id` slug doesn't match the `title`; keep them consistent.
-- Secrets missing: attach them to the kernel once in the Kaggle UI.
+- `get_secret` raises `ConnectionError` (HTTP 400): the secret isn't reaching a CLI-pushed kernel. The pipeline avoids Kaggle Secrets for this reason (docs/06).
 - If it keeps failing, upload the notebook manually and move on.
 
 ### llama-server answers look different from vLLM

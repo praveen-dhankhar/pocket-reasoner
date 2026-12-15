@@ -15,7 +15,7 @@ from pocket_reasoner.rewards import correctness_reward, format_reward, make_leng
 REWARDS = {"correctness": correctness_reward, "format": format_reward}
 REQUIRED = [
     "base_model", "tokenizer", "max_seq_length", "fast_inference",
-    "gpu_memory_utilization", "lora_r", "lora_alpha", "rewards", "hub_repo", "grpo",
+    "gpu_memory_utilization", "lora_r", "lora_alpha", "rewards", "grpo",
 ]
 MAX_PROMPT_TOKENS = 264  # longest rendered GSM8K prompt (train and test), measured Dec 16
 
@@ -46,20 +46,18 @@ def main() -> None:
 
     # Unsloth must be imported before trl/transformers so its patches apply.
     from unsloth import FastLanguageModel, is_bfloat16_supported
-    from huggingface_hub import whoami
     from transformers import AutoTokenizer
     from trl import GRPOConfig, GRPOTrainer
 
     from pocket_reasoner.data import load_grpo_train
 
-    hf_user = whoami()["name"]  # from HF_TOKEN; no separate HF_USER secret needed
     fast = cfg["fast_inference"]
     if fast == "auto":  # vLLM rollouts only where vLLM imports (no vLLM build supports the T4)
         fast = importlib.util.find_spec("vllm") is not None
     print(f"fast_inference (vLLM rollouts): {fast}", flush=True)
 
     model, tok = FastLanguageModel.from_pretrained(
-        model_name=cfg["base_model"].replace("HF_USER", hf_user),
+        model_name=cfg["base_model"],
         max_seq_length=cfg["max_seq_length"],
         load_in_4bit=False,  # 16-bit LoRA: a 0.6B model fits easily, no quantization noise
         fast_inference=fast,
@@ -91,12 +89,8 @@ def main() -> None:
         bf16=bf16,
         fp16=not bf16,
         output_dir=args.output_dir or f"outputs/{Path(args.config).stem}",
-        push_to_hub=True,
-        hub_model_id=f"{hf_user}/{cfg['hub_repo']}",
-        # Every checkpoint goes to the Hub: a dropped session can resume, and
-        # validation-based selection (T12) can score each one.
-        hub_strategy="all_checkpoints",
-        hub_private_repo=True,
+        # No Hub push: on Kaggle, output_dir is under /kaggle/working, so every checkpoint
+        # becomes notebook output that later kernels attach via kernel_sources (no token needed).
     )
     trainer = GRPOTrainer(
         model=model,

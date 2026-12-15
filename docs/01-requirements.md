@@ -17,7 +17,7 @@ Everything needed to build Pocket Reasoner. All of it is free except an optional
 | Account | Needed for | Setup |
 | --- | --- | --- |
 | Hugging Face | Checkpoints, model repos, serving weights to the browser | Create a **write** token. |
-| Kaggle | Free GPUs, running notebooks via CLI | Phone-verify the account so GPU and internet are allowed. Create an API token (`kaggle.json`). Add `HF_TOKEN` (and `WANDB_API_KEY` if used) as Kaggle Secrets. |
+| Kaggle | Free GPUs, running notebooks via CLI | Phone-verify the account so GPU and internet are allowed. Create an API token (`kaggle.json`). No Kaggle Secrets needed: kernels pass checkpoints to each other via `kernel_sources` (docs/06). |
 | GitHub | Code hosting; Kaggle notebooks install the package from the repo | Repo can be private; then Kaggle needs a GitHub token secret. |
 | Vercel or GitHub Pages | Hosting the web demo | Static hosting only. |
 | Weights & Biases (optional) | Training curves | Trackio is a free local alternative. |
@@ -61,7 +61,7 @@ Keep three separate environments. Mixing training and export dependencies is the
 ## Secrets
 
 - Local: `.env` with `HF_TOKEN=...`, `WANDB_API_KEY=...` (optional), `HF_USER=...`. `.env` is in `.gitignore`.
-- Kaggle: Kaggle Secrets, read with `from kaggle_secrets import UserSecretsClient`. Secrets must be attached to the notebook once in the Kaggle UI.
+- Kaggle: none. `get_secret` returned HTTP 400 in every CLI-pushed kernel (Dec 16), so the pipeline doesn't use Kaggle Secrets. Hub uploads run from the laptop with your local `.env`.
 - Never print tokens in logs or notebooks.
 
 ## Skills the owner should brush up on

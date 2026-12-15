@@ -35,10 +35,15 @@ pocket-reasoner/
 │   │   └── run_b.yaml
 │   └── kaggle/
 │       ├── VERSIONS.md            # pinned package versions that worked
-│       ├── baseline/              # kernel-metadata.json + notebook
+│       ├── install_train.sh       # Unsloth T4 install for the training kernels
+│       ├── kaggle_io.py           # find checkpoints from kernel_sources; rebuild merged Run A
+│       ├── env_check/             # each folder: kernel-metadata.json + script
+│       ├── baseline/
+│       ├── smoke/
 │       ├── run_a/
 │       ├── run_b/
-│       └── eval_checkpoints/
+│       ├── eval_checkpoints/
+│       └── merge/
 ├── tests/
 │   ├── test_answer.py
 │   ├── test_rewards.py

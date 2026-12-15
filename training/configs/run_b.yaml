@@ -1,5 +1,5 @@
 # Run B (docs/06): fresh LoRA on merged Run A, adds the length reward.
-base_model: HF_USER/pocket-reasoner-0.6b-runA  # merged best Run A (scripts/merge_lora.py)
+base_model: /tmp/pr-0.6b-runA   # merged best Run A, rebuilt by the run_b kernel
 tokenizer: Qwen/Qwen3-0.6B       # always the base tokenizer (prompts, token counts)
 max_seq_length: 1280             # longest prompt (264 tokens) + 768 completion, with margin
 fast_inference: auto             # vLLM rollouts only if vLLM imports; else transformers
@@ -10,7 +10,6 @@ rewards: [correctness, format]
 length_reward:                   # penalize correct answers past the budget (docs/04)
   budget: 256                    # starting guess; raise if hard problems lose accuracy
   alpha: 0.5                     # max penalty, half of a correct answer
-hub_repo: pocket-reasoner-0.6b-runB-ckpts
 grpo:                            # passed straight to trl.GRPOConfig
   learning_rate: 2.0e-5          # lower than Run A: fine-tuning an already-trained policy
   lr_scheduler_type: constant
