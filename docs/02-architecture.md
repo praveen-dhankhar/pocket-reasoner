@@ -24,6 +24,8 @@ pocket-reasoner/
 │   ├── run_eval.py                # CLI wrapper around eval.harness
 │   ├── summarize_results.py       # results/**/summary.json -> docs/11-results.md tables
 │   ├── merge_lora.py              # adapter + base -> merged FP16; checks 50 val answers; pushes
+│   ├── select_checkpoint.py       # best checkpoint on val -> best_checkpoint.txt
+│   ├── step_split.py              # val accuracy by solution-length thirds (Run B check)
 │   ├── export_gguf.sh             # convert + quantize
 │   ├── export_mlc.sh              # convert_weight + gen_config
 │   └── bench_native.sh            # llama-bench + llama-server timing on the laptop

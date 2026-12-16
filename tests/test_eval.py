@@ -73,3 +73,14 @@ def test_pick_best_checkpoint():
     assert sel.pick_best({"c50": s(0.6, 200), "c100": s(0.7, 250), "c150": s(0.7, 180)}) == "c150"
     with pytest.raises(ValueError, match="val only"):
         sel.pick_best({"c50": s(0.6, 200, subset="test500")})
+
+
+def test_step_split_thirds():
+    spec = importlib.util.spec_from_file_location("ss", ROOT / "scripts" / "step_split.py")
+    ss = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ss)
+    assert ss.steps("a\nb\nc\n#### 5") == 3
+    assert ss.steps("one line #### 2") == 1
+    t = ss.thirds({10: 5, 11: 1, 12: 3, 13: 1, 14: 9, 15: 2})
+    assert sorted(t.values()) == [0, 0, 1, 1, 2, 2]  # equal-sized thirds
+    assert t[11] == t[13] == 0 and t[14] == 2  # fewest steps first, most steps last
