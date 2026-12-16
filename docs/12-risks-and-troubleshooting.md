@@ -41,6 +41,10 @@ fp16 overflow on T4. Lower the learning rate, keep gradient clipping on (TRL def
 
 Set `fast_inference=False` and continue with HF generation. Slower but works. Note it in `VERSIONS.md`.
 
+### peft: "Found an incompatible version of torchao"
+
+- Kaggle's image has torchao 0.10; peft refuses to load a LoRA while torchao < 0.16 is installed. The eval and merge kernels run `pip uninstall -y torchao` (we don't use it).
+
 ### `kaggle kernels push` fails
 
 - 400 errors often mean the `id` slug doesn't match the `title`; keep them consistent.

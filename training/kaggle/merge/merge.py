@@ -22,6 +22,9 @@ def sh(cmd: str) -> None:
 
 sh(f"git clone --depth 1 {REPO} {CODE}")
 sh(f"pip install -q -e {CODE} peft")
+# Kaggle ships torchao 0.10; peft refuses to load any LoRA while torchao < 0.16 is
+# installed (ImportError in dispatch_torchao, Dec 16). We never use torchao.
+sh("pip uninstall -y -q torchao")
 sys.path.insert(0, f"{CODE}/training/kaggle")
 from kaggle_io import MODEL_NAMES, best_checkpoint, merged_run_a  # noqa: E402
 
