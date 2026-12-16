@@ -2,7 +2,8 @@
 
 Runs on Kaggle, not the laptop: the macOS mlc.ai wheels ship TVM dylibs whose code
 signatures were modified after signing, and macOS SIGKILLs Python on `import tvm`
-(Dec 16; docs/12). Linux has no such check. CPU only: weight conversion needs no GPU.
+(Dec 16; docs/12). Linux has no such check. On a T4 with the CUDA wheels: the CPU wheels
+segfault in TVM's LLVM JIT while compiling the first quantize function (Dec 16; docs/12).
 
 Set RUN. kernel_sources must list the merge kernel, run with the same RUN. No secrets:
 the MLC folder is this notebook's output; the laptop downloads it and uploads it to the Hub.
@@ -12,7 +13,7 @@ import glob
 import subprocess
 import sys
 
-RUN = "run_a"
+RUN = "run_b"
 REPO = "https://github.com/praveen-dhankhar/pocket-reasoner.git"
 CODE = "/tmp/pocket-reasoner"  # outside /kaggle/working so it isn't saved as output
 WORK = "/kaggle/working"
@@ -24,8 +25,10 @@ def sh(cmd: str) -> None:
 
 
 sh(f"git clone --depth 1 {REPO} {CODE}")
-# Prebuilt CPU wheels per https://llm.mlc.ai/docs/install/mlc_llm.html (nightly is the only channel).
-sh("pip install -q --pre -f https://mlc.ai/wheels mlc-llm-nightly-cpu mlc-ai-nightly-cpu")
+# Prebuilt CUDA wheels per https://llm.mlc.ai/docs/install/mlc_llm.html (nightly is the only channel):
+# cu130 matches Kaggle's CUDA 13 image; cu128 if no cu130 mlc-llm build exists.
+W = "pip install -q --pre -f https://mlc.ai/wheels"
+sh(f"{W} mlc-llm-nightly-cu130 mlc-ai-nightly-cu130 || {W} mlc-llm-nightly-cu128 mlc-ai-nightly-cu128")
 sh(f"pip list 2>/dev/null | grep -i -E 'mlc|tvm' | tee {WORK}/mlc_versions.txt")
 sh("python -m mlc_llm --help")  # T10 acceptance; no console script in the nightly wheel
 

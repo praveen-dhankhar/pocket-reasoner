@@ -48,7 +48,7 @@ Set `fast_inference=False` and continue with HF generation. Slower but works. No
 ### `import tvm` / `mlc_llm` dies with exit 137 on macOS
 
 - Crash report: `SIGKILL (Code Signature Invalid)`. `codesign -v` on `site-packages/tvm/lib/*.dylib` says "invalid signature (code or signature have been modified)" (mlc-ai-nightly-cpu 0.26.dev246, Dec 16). macOS kills any process that maps those pages.
-- Fix used: run MLC on Kaggle (`training/kaggle/mlc/`, Linux has no such check). Re-signing the dylibs ad hoc would also work but overrides macOS's integrity check; the owner chose Kaggle.
+- Fix used: run MLC on Kaggle (`training/kaggle/mlc/`, Linux has no such check). There the CPU wheels segfault in TVM's LLVM JIT at "Compiling quantize function" (Dec 16), so the kernel uses the CUDA wheels on a T4 (MLC's own published conversion logs run on cuda). Re-signing the dylibs ad hoc would also work but overrides macOS's integrity check; the owner chose Kaggle.
 
 ### llama.cpp converter: `'list' object has no attribute 'keys'`
 
