@@ -96,10 +96,30 @@ def training_table() -> str:
     return "\n".join(lines)
 
 
+def quant_table() -> str:
+    """test200 accuracy per precision: FP16 from the Kaggle HF runs, GGUFs from llama-server."""
+    acc = {s["model_name"]: s for s in load_summaries("baselines", "runs", "quant") if s["subset"] == "test200"}
+    sizes_file = ROOT / "results" / "quant" / "pr-0.6b-runB-gguf-sizes.json"  # same for all three models
+    sizes = json.loads(sizes_file.read_text()) if sizes_file.exists() else {}
+    models = ["qwen3-0.6b-base", "pr-0.6b-runA", "pr-0.6b-runB"]
+    lines = [
+        "| Build | File size (MB) | Base acc. | Run A acc. | Run B acc. | Run B mean tokens |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for label, suffix, size_key in [("FP16", "", "f16"), ("Q8_0", "-Q8_0", "Q8_0"), ("Q4_K_M", "-Q4_K_M", "Q4_K_M")]:
+        cells = [f"{100 * acc[m + suffix]['accuracy']:.1f}" if m + suffix in acc else "" for m in models]
+        b = acc.get("pr-0.6b-runB" + suffix)
+        tokens = f"{b['mean_completion_tokens']:.0f}" if b else ""
+        lines.append(f"| {label} | {sizes.get(size_key, '')} | {' | '.join(cells)} | {tokens} |")
+    lines.append("| MLC q4f16_1 (browser, 5 samples) |  |  |  |  |  |")  # T17 fills this from results/web
+    return "\n".join(lines)
+
+
 def main() -> None:
     doc = DOC.read_text()
     doc = replace_block(doc, "accuracy", accuracy_table(load_summaries("baselines", "runs")))
     doc = replace_block(doc, "validation", validation_table())
+    doc = replace_block(doc, "quant", quant_table())
     doc = replace_block(doc, "training", training_table())
     DOC.write_text(doc)
     print(f"updated {DOC.relative_to(ROOT)}")

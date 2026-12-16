@@ -11,3 +11,6 @@ for q in Q8_0 Q4_K_M; do  # Milestone 2: add Q6_K Q3_K_M Q2_K
   "$lcpp/build/bin/llama-quantize" "$out/$name-f16.gguf" "$out/$name-$q.gguf" "$q"
 done
 ls -l "$out/$name"-*.gguf  # sizes go into the quant summary.json notes (docs/07)
+# sizes for the quantization table (docs/11), committed so the table rebuilds from results/ alone
+mkdir -p results/quant
+.venv/bin/python -c "import json, os, sys; d, n = sys.argv[1:]; json.dump({q: round(os.path.getsize(f'{d}/{n}-{q}.gguf') / 2**20) for q in ['f16', 'Q8_0', 'Q4_K_M']}, open(f'results/quant/{n}-gguf-sizes.json', 'w'))" "$out" "$name"

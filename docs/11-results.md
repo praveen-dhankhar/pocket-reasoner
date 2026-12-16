@@ -44,9 +44,9 @@ Standard error at accuracy p on n problems: sqrt(p(1 − p)/n). About ±2 points
 <!-- BEGIN:quant -->
 | Build | File size (MB) | Base acc. | Run A acc. | Run B acc. | Run B mean tokens |
 | --- | --- | --- | --- | --- | --- |
-| FP16 |  |  |  |  |  |
-| Q8_0 |  |  |  |  |  |
-| Q4_K_M |  |  |  |  |  |
+| FP16 | 1143 | 41.0 | 64.5 |  |  |
+| Q8_0 | 610 | 39.5 |  |  |  |
+| Q4_K_M | 378 | 34.0 |  |  |  |
 | MLC q4f16_1 (browser, 5 samples) |  |  |  |  |  |
 <!-- END:quant -->
 

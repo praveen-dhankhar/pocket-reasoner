@@ -28,7 +28,7 @@ GPU budget (Kaggle, about 30 h/week): smoke ~0.5 h, baselines ~1 h, Run A a few 
   Acceptance: the 10-step smoke run meets every pass criterion in `06`.
 - [x] **T9 Run A** (250 steps on Kaggle).
   Acceptance: finishes or resumes cleanly; checkpoints in the notebook output; reward and length curves saved; 10 sampled completions read and look sane.
-- [ ] **T10 Build llama.cpp and the MLC env locally** *(parallel)* (`07`).
+- [x] **T10 Build llama.cpp and the MLC env locally** *(parallel)* (`07`).
   Acceptance: `llama-server` runs a Qwen3-0.6B GGUF; `mlc_llm --help` works. (Dec 16: the GGUF is base Qwen3-0.6B converted locally, which T14 needs anyway and also tests the converter; MLC runs in the Kaggle `mlc` kernel because the macOS wheels fail code signing, docs/12.)
 - [ ] **T11 Web scaffold** *(parallel)* (`08`): Vite + TS app loading the **stock** `Qwen3-0.6B-q4f16_1-MLC` with thinking off, streaming, stats line.
   Acceptance: answers a sample question on the laptop; stats line shows numbers.
@@ -40,8 +40,9 @@ GPU budget (Kaggle, about 30 h/week): smoke ~0.5 h, baselines ~1 h, Run A a few 
 - [x] **T13 Merge Run A and train Run B** (`06`, `07`): merge best Run A, push `...-0.6b-runA`, run `run_b.yaml` (120 steps), select best on `val`, run the step-count split check.
   Acceptance: Run B accuracy within the error bar of Run A with fewer mean tokens, or a written note on why not.
   Done Dec 16: Run B ckpt-90 73.8% at 282 tokens vs Run A 69.6% at 385 (val). The Hub push of merged Run A waits for the laptop upload step (needs `HF_TOKEN` in `.env`); the merged folder is the merge kernel's output.
-- [ ] **T14 Merge Run B and export** (`07`): merged FP16, GGUF f16/Q8_0/Q4_K_M for Run B; Q4_K_M for base and Run A.
+- [x] **T14 Merge Run B and export** (`07`): merged FP16, GGUF f16/Q8_0/Q4_K_M for Run B; Q4_K_M for base and Run A.
   Acceptance: the `merge_lora.py` check passes; all GGUF files load in `llama-server`.
+  Done Dec 16: Run B merge 50/50; all 9 GGUFs (base/A/B x f16/Q8_0/Q4_K_M) load. Built f16/Q8_0 for base and A too (same cost; the quant table needs them). Hub uploads wait for `HF_TOKEN` in `.env`.
 - [ ] **T15 Final accuracy numbers**: FP16 base/A/B on `test500` and `test200` (Kaggle); Q8_0 and Q4_K_M on `test200` (laptop `llama-server`, or llama.cpp CUDA on Kaggle if too slow).
   Acceptance: Q8_0 matches FP16 on the first 20 completions; tables regenerated.
 
