@@ -46,6 +46,7 @@ pocket-reasoner/
 │       ├── run_b/
 │       ├── eval_checkpoints/
 │       ├── merge/
+│       ├── final_eval/     # T15 FP16 test500/test200 (skips committed results)
 │       └── mlc/            # MLC q4f16_1 conversion (CPU kernel; macOS wheels broken)
 ├── tests/
 │   ├── test_answer.py

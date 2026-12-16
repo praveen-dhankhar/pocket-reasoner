@@ -1,0 +1,18 @@
+{
+  "id": "praveendhankhar13/pocket-reasoner-final-eval",
+  "title": "pocket-reasoner-final-eval",
+  "code_file": "final_eval.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "praveendhankhar13/pocket-reasoner-run-a",
+    "praveendhankhar13/pocket-reasoner-merge"
+  ],
+  "model_sources": []
+}
