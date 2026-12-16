@@ -37,8 +37,9 @@ GPU budget (Kaggle, about 30 h/week): smoke ~0.5 h, baselines ~1 h, Run A a few 
 
 ## Day 3 — Fri Dec 18: Run B and export
 
-- [ ] **T13 Merge Run A and train Run B** (`06`, `07`): merge best Run A, push `...-0.6b-runA`, run `run_b.yaml` (120 steps), select best on `val`, run the step-count split check.
+- [x] **T13 Merge Run A and train Run B** (`06`, `07`): merge best Run A, push `...-0.6b-runA`, run `run_b.yaml` (120 steps), select best on `val`, run the step-count split check.
   Acceptance: Run B accuracy within the error bar of Run A with fewer mean tokens, or a written note on why not.
+  Done Dec 16: Run B ckpt-90 73.8% at 282 tokens vs Run A 69.6% at 385 (val). The Hub push of merged Run A waits for the laptop upload step (needs `HF_TOKEN` in `.env`); the merged folder is the merge kernel's output.
 - [ ] **T14 Merge Run B and export** (`07`): merged FP16, GGUF f16/Q8_0/Q4_K_M for Run B; Q4_K_M for base and Run A.
   Acceptance: the `merge_lora.py` check passes; all GGUF files load in `llama-server`.
 - [ ] **T15 Final accuracy numbers**: FP16 base/A/B on `test500` and `test200` (Kaggle); Q8_0 and Q4_K_M on `test200` (laptop `llama-server`, or llama.cpp CUDA on Kaggle if too slow).

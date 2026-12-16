@@ -13,10 +13,14 @@ Standard error at accuracy p on n problems: sqrt(p(1 − p)/n). About ±2 points
 <!-- BEGIN:accuracy -->
 | Model | Subset | n | Accuracy | ± SE | Mean tokens | % truncated | % unparseable |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| qwen3-0.6b-base | test200 | 200 | 41.0 | 3.5 | 102 | 1.0 | 5.0 |
 | qwen3-0.6b-base | test500 | 500 | 43.4 | 2.2 | 103 | 0.8 | 3.8 |
 | qwen3-0.6b-base-thinking | val200 | 200 | 66.5 | 3.3 | 493 | 22.5 | 23.5 |
 | qwen3-0.6b-base | val | 500 | 45.6 | 2.2 | 100 | 0.2 | 1.8 |
 | pr-0.6b-runA@checkpoint-250 | val | 500 | 69.6 | 2.1 | 385 | 14.6 | 14.4 |
+| pr-0.6b-runA | test200 | 200 | 64.5 | 3.4 | 410 | 18.0 | 18.0 |
+| pr-0.6b-runA | test500 | 500 | 65.8 | 2.1 | 410 | 19.8 | 19.8 |
+| pr-0.6b-runB@checkpoint-90 | val | 500 | 73.8 | 2.0 | 282 | 3.8 | 3.6 |
 <!-- END:accuracy -->
 
 ## 2. Validation (checkpoint selection)
@@ -29,6 +33,10 @@ Standard error at accuracy p on n problems: sqrt(p(1 − p)/n). About ±2 points
 | pr-0.6b-runA | 150 | 68.0 | 362 |  |
 | pr-0.6b-runA | 200 | 66.8 | 409 |  |
 | pr-0.6b-runA | 250 | 69.6 | 385 | yes |
+| pr-0.6b-runB | 30 | 69.8 | 324 |  |
+| pr-0.6b-runB | 60 | 72.6 | 299 |  |
+| pr-0.6b-runB | 90 | 73.8 | 282 | yes |
+| pr-0.6b-runB | 120 | 72.8 | 274 |  |
 <!-- END:validation -->
 
 ## 3. Quantization (test200)
@@ -69,3 +77,7 @@ Standard error at accuracy p on n problems: sqrt(p(1 − p)/n). About ±2 points
 - _Add dated notes here: surprising completions, reward-hacking incidents, failed runs and why._
 - **Dec 16, baselines:** thinking on (val200) scores 66.5 vs 45.6 with thinking off (val), but uses ~5x the tokens and 22.5% of answers hit the 768 cap. That is the bar for "accurate *and* concise".
 - **Dec 16, Run A:** sampled completion length rose from ~140 to ~400 tokens within 50 steps, then held; 15-25% of samples were truncated at 768 (docs/06 flags anything above low single digits). Format reward fell from 0.19 to ~0.16, which truncation alone explains (0.2 x 0.82). Late-run samples: 34% contain "Wait" self-checks; wrong answers are mostly truncated mid-recheck, not reward hacks (only 5/640 had more than one ANSWER line). This is the length growth that Run B's length reward targets.
+- **Dec 16, merge check:** the first Run A merge scored 47/50 identical answers (need 48). Cause: the reference side merged the LoRA in fp16 (W + BA rounded twice) while `merge_lora.py` merges in fp32. With both in fp32 it scored 50/50. Run B's checkpoints were scored with the fp32 in-memory merge; Run A's with the fp16 one (a rounding-level difference).
+- **Dec 16, Run B:** on training batches, mean length fell 462 -> 289 and truncation 23% -> 6% while correctness held (~0.75). On val, every Run B checkpoint beats Run A's best; ckpt-90 is chosen (73.8%, 282 tokens, 3.8% truncated vs Run A 69.6%, 385, 14.6%). So the length reward made the model more accurate *and* shorter, mostly by removing truncated rambles.
+- **Dec 16, step-count split (val, `results/runs/pr-0.6b-runB/step_split_val.md`):** Run B >= Run A in every third, including the longest problems (62.7 vs 60.2; base 34.9). The length penalty did not trade away multi-step problems.
+- **Dec 16, Run A on test:** 65.8% on test500 (base 43.4%), 410 tokens, 19.8% truncated. Run B's test numbers follow its merge (T14).

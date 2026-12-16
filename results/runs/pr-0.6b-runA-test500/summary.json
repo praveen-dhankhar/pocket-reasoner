@@ -1,0 +1,23 @@
+{
+  "model_name": "pr-0.6b-runA",
+  "backend": "hf",
+  "dataset": "gsm8k",
+  "split": "test",
+  "subset": "test500",
+  "limit": null,
+  "n": 500,
+  "accuracy": 0.658,
+  "stderr": 0.0212,
+  "mean_completion_tokens": 409.7,
+  "median_completion_tokens": 328.0,
+  "pct_truncated": 19.8,
+  "pct_unparseable": 19.8,
+  "pct_format_ok": 80.0,
+  "median_latency_s": 2.282,
+  "max_tokens": 768,
+  "temperature": 0.0,
+  "thinking": false,
+  "git_commit": "1229119",
+  "timestamp": "2026-12-16T06:08:36+00:00",
+  "notes": ""
+}
