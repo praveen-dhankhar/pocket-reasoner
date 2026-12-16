@@ -27,7 +27,7 @@ sh(f"git clone --depth 1 {REPO} {CODE}")
 # Prebuilt CPU wheels per https://llm.mlc.ai/docs/install/mlc_llm.html (nightly is the only channel).
 sh("pip install -q --pre -f https://mlc.ai/wheels mlc-llm-nightly-cpu mlc-ai-nightly-cpu")
 sh(f"pip list 2>/dev/null | grep -i -E 'mlc|tvm' | tee {WORK}/mlc_versions.txt")
-sh("mlc_llm --help | head -3")  # T10 acceptance
+sh("python -m mlc_llm --help")  # T10 acceptance; no console script in the nightly wheel
 
 sys.path.insert(0, f"{CODE}/training/kaggle")
 from kaggle_io import INPUT, MODEL_NAMES  # noqa: E402
