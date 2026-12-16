@@ -27,7 +27,9 @@ def sh(cmd: str) -> None:
 sh(f"git clone --depth 1 {REPO} {CODE}")
 # Prebuilt CUDA wheels per https://llm.mlc.ai/docs/install/mlc_llm.html (nightly is the only channel):
 # cu130 matches Kaggle's CUDA 13 image; cu128 if no cu130 mlc-llm build exists.
-W = "pip install -q --pre -f https://mlc.ai/wheels"
+# apache-tvm-ffi pinned to the floor mlc-ai-nightly 0.26.dev246 declares (">=0.1.13", no cap):
+# pip picks 0.1.16, and convert_weight segfaults in tvm::ffi::ReprPrint (Dec 16; docs/12).
+W = "pip install -q --pre -f https://mlc.ai/wheels apache-tvm-ffi==0.1.13"
 sh(f"{W} mlc-llm-nightly-cu130 mlc-ai-nightly-cu130 || {W} mlc-llm-nightly-cu128 mlc-ai-nightly-cu128")
 sh(f"pip list 2>/dev/null | grep -i -E 'mlc|tvm' | tee {WORK}/mlc_versions.txt")
 sh("python -m mlc_llm --help")  # T10 acceptance; no console script in the nightly wheel
