@@ -61,6 +61,7 @@ Standard error at accuracy p on n problems: sqrt(p(1 − p)/n). About ±2 points
 | Run | Base | Steps | LR | Rewards | GPU | Wall time | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | pr-0.6b-runA | Qwen3-0.6B | 250 | 5e-05 | correctness, format | 1x T4 | 1.7 h (steps only) | last 25 steps: correctness 0.73, mean length 417, truncated 15% |
+| pr-0.6b-runB | pr-0.6b-runA | 120 | 2e-05 | correctness, format, length(256, 0.5) | 1x T4 | 0.8 h (steps only) | last 25 steps: correctness 0.73, mean length 299, truncated 7% |
 <!-- END:training -->
 
 ## Notes and observations

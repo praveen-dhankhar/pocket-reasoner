@@ -60,12 +60,16 @@ class HFBackend:
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         # fp16 on GPU (T4 has no bf16); fp32 on CPU, where half-precision kernels are slow.
         dtype = torch.float16 if self.device == "cuda" else torch.float32
-        self.model = AutoModelForCausalLM.from_pretrained(model_path, dtype=dtype)
-        if adapter_path:  # a LoRA checkpoint: merged in memory, so generation runs at full speed
+        # A LoRA checkpoint is merged in memory so generation runs at full speed. The merge
+        # happens in fp32, exactly like scripts/merge_lora.py: merging in fp16 rounds W + BA
+        # twice and gave 47/50 identical answers vs the saved merge (Dec 16), not 50/50.
+        load_dtype = torch.float32 if adapter_path else dtype
+        self.model = AutoModelForCausalLM.from_pretrained(model_path, dtype=load_dtype)
+        if adapter_path:
             from peft import PeftModel
 
             self.model = PeftModel.from_pretrained(self.model, adapter_path).merge_and_unload()
-        self.model.to(self.device).eval()
+        self.model.to(device=self.device, dtype=dtype).eval()
         self.tok = tokenizer
         self.tok.padding_side = "left"  # decoder-only batching must pad on the left
         eos = self.model.generation_config.eos_token_id

@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-RUN = "run_a"
+RUN = "run_b"
 REPO = "https://github.com/praveen-dhankhar/pocket-reasoner.git"
 CODE = "/tmp/pocket-reasoner"  # outside /kaggle/working so it isn't saved as output
 WORK = "/kaggle/working"
