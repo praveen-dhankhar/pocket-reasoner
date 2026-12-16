@@ -6,7 +6,7 @@ set -euo pipefail
 src=$1 name=$2 lcpp=${3:-llama.cpp} out=build/gguf
 mkdir -p "$out"
 # f16 first: every quant is made from the same full-precision GGUF.
-python "$lcpp/convert_hf_to_gguf.py" "$src" --outtype f16 --outfile "$out/$name-f16.gguf"
+"${PY:-.venv-llama/bin/python}" "$lcpp/convert_hf_to_gguf.py" "$src" --outtype f16 --outfile "$out/$name-f16.gguf"
 for q in Q8_0 Q4_K_M; do  # Milestone 2: add Q6_K Q3_K_M Q2_K
   "$lcpp/build/bin/llama-quantize" "$out/$name-f16.gguf" "$out/$name-$q.gguf" "$q"
 done

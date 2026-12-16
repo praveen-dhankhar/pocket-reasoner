@@ -23,9 +23,14 @@ Do the same for the base model and Run A when you need them in the quantization 
 ```bash
 # one-time build (laptop)
 git clone https://github.com/ggml-org/llama.cpp
-cmake -S llama.cpp -B llama.cpp/build
-cmake --build llama.cpp/build --config Release -j
-pip install -r llama.cpp/requirements.txt
+# CPU-only: Metal and Apple BLAS are on by default on macOS and can take work even with
+# -ngl 0; phones run the plain ggml CPU path, so the laptop numbers must too (docs/09).
+cmake -S llama.cpp -B llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DGGML_METAL=OFF -DGGML_BLAS=OFF
+cmake --build llama.cpp/build --config Release -j 8 --target llama-server llama-bench llama-quantize
+# the converter pins transformers 4.57.x, so it gets its own venv (project venv has 5.x)
+python3.12 -m venv .venv-llama
+.venv-llama/bin/pip install -r llama.cpp/requirements/requirements-convert_hf_to_gguf.txt
+.venv-llama/bin/pip install -e llama.cpp/gguf-py
 
 # scripts/export_gguf.sh <merged_dir> <name>
 python llama.cpp/convert_hf_to_gguf.py build/pr-0.6b-runB --outtype f16 \

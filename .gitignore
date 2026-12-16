@@ -19,3 +19,6 @@ web/dist/
 # local tooling
 .DS_Store
 .claude/settings.local.json
+
+# local llama.cpp checkout and build (docs/07 §2), never committed
+llama.cpp/

@@ -6,6 +6,7 @@ Measure on-device speed and memory with llama.cpp on the laptop CPU. llama.cpp's
 
 - llama.cpp built in the export env (`07-export-spec.md`).
 - Close other heavy apps; plug in the laptop (battery saver changes CPU speed).
+- llama.cpp is built CPU-only (`-DGGML_METAL=OFF -DGGML_BLAS=OFF`, docs/07 §2) so no run touches the laptop GPU.
 - Use **4 threads** (`-t 4`) for every run so the laptop isn't using every core of a much bigger machine than a phone. Record the CPU model and OS in `results/native/machine.json`.
 
 ## 1. Raw throughput: `llama-bench`
