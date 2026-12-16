@@ -62,7 +62,7 @@ Standard error at accuracy p on n problems: sqrt(p(1 − p)/n). About ±2 points
 | Laptop | llama.cpp CPU, 4 threads | Run B Q4_K_M |  |  |  |  |  |
 | Laptop | llama.cpp CPU, 4 threads | Run B Q8_0 |  |  |  |  |  |
 | Laptop | Browser WebGPU | Run B MLC q4f16_1 | — |  |  |  | — |
-| Friend's phone(s) | Browser WebGPU | Run B MLC q4f16_1 | — |  |  |  | — |
+| Friends' phones | Browser WebGPU | Run B MLC q4f16_1 | — |  |  |  | — |
 <!-- END:ondevice -->
 
 ## 5. Training runs

@@ -7,6 +7,7 @@ task that first produces them.
 
 import json
 import re
+import statistics
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -115,14 +116,64 @@ def quant_table() -> str:
     return "\n".join(lines)
 
 
+def headline_table() -> str:
+    """README's first table: FP16 on test500, the numbers the project is judged on."""
+    rows = {s["model_name"]: s for s in load_summaries("baselines", "runs") if s["subset"] == "test500"}
+    lines = [
+        "| Model | GSM8K test500 accuracy | Mean answer tokens | % cut off at 768 |",
+        "| --- | --- | --- | --- |",
+    ]
+    for name, label in [("qwen3-0.6b-base", "Qwen3-0.6B (base)"), ("pr-0.6b-runA", "Run A: GRPO"),
+                        ("pr-0.6b-runB", "Run B: GRPO + length reward")]:
+        if s := rows.get(name):
+            lines.append(f"| {label} | {100 * s['accuracy']:.1f} ± {100 * s['stderr']:.1f} "
+                         f"| {s['mean_completion_tokens']:.0f} | {s['pct_truncated']} |")
+    return "\n".join(lines)
+
+
+def ondevice_table() -> str:
+    """Laptop rows from results/native/<build>/summary.json (scripts/bench_native.sh);
+    browser rows from the Copy-stats lines in results/web/*.jsonl (docs/08)."""
+    lines = [
+        "| Device | Runtime | Build | Prefill tok/s | Decode tok/s | Median time to answer (s) | Peak RAM (MB) | Accuracy (50) |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for name, label in [("qwen3-0.6b-base-Q4_K_M", "base Q4_K_M"), ("pr-0.6b-runA-Q4_K_M", "Run A Q4_K_M"),
+                        ("pr-0.6b-runB-Q4_K_M", "Run B Q4_K_M"), ("pr-0.6b-runB-Q8_0", "Run B Q8_0")]:
+        path = ROOT / "results" / "native" / name / "summary.json"
+        s = json.loads(path.read_text()) if path.exists() else None
+        cells = ([s["prefill_tok_s"], s["decode_tok_s"], s["median_time_to_answer_s"], s["peak_ram_mb"],
+                  f"{100 * s['accuracy_50']:.0f}"] if s else [""] * 5)
+        lines.append(f"| Laptop | llama.cpp CPU, 4 threads | {label} | " + " | ".join(map(str, cells)) + " |")
+    for file, device in [("laptop_stats.jsonl", "Laptop"), ("phone_stats.jsonl", "Friends' phones")]:
+        path = ROOT / "results" / "web" / file
+        runs = [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
+        if runs:
+            tok_s = statistics.median(r["tok_s"] for r in runs)
+            secs = statistics.median(r["total_ms"] for r in runs) / 1000
+            device += f" ({len({r['device'] for r in runs})} devices)" if file.startswith("phone") else ""
+            cells = f"— | {tok_s:.1f} | {secs:.1f} |  | —"
+        else:
+            cells = "— |  |  |  | —"
+        lines.append(f"| {device} | Browser WebGPU | Run B MLC q4f16_1 | {cells} |")
+    return "\n".join(lines)
+
+
 def main() -> None:
     doc = DOC.read_text()
     doc = replace_block(doc, "accuracy", accuracy_table(load_summaries("baselines", "runs")))
     doc = replace_block(doc, "validation", validation_table())
     doc = replace_block(doc, "quant", quant_table())
+    doc = replace_block(doc, "ondevice", ondevice_table())
     doc = replace_block(doc, "training", training_table())
     DOC.write_text(doc)
-    print(f"updated {DOC.relative_to(ROOT)}")
+    # README shows the same generated tables, results first (T19).
+    readme = ROOT / "README.md"
+    text = readme.read_text()
+    for name, table in [("headline", headline_table()), ("quant", quant_table()), ("ondevice", ondevice_table())]:
+        text = replace_block(text, name, table)
+    readme.write_text(text)
+    print(f"updated {DOC.relative_to(ROOT)} and README.md")
 
 
 if __name__ == "__main__":
