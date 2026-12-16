@@ -1,0 +1,2 @@
+checkpoint-250
+val accuracy 0.696 (n=500), mean tokens 385.3

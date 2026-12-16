@@ -16,6 +16,7 @@ Standard error at accuracy p on n problems: sqrt(p(1 − p)/n). About ±2 points
 | qwen3-0.6b-base | test500 | 500 | 43.4 | 2.2 | 103 | 0.8 | 3.8 |
 | qwen3-0.6b-base-thinking | val200 | 200 | 66.5 | 3.3 | 493 | 22.5 | 23.5 |
 | qwen3-0.6b-base | val | 500 | 45.6 | 2.2 | 100 | 0.2 | 1.8 |
+| pr-0.6b-runA@checkpoint-250 | val | 500 | 69.6 | 2.1 | 385 | 14.6 | 14.4 |
 <!-- END:accuracy -->
 
 ## 2. Validation (checkpoint selection)
@@ -25,6 +26,9 @@ Standard error at accuracy p on n problems: sqrt(p(1 − p)/n). About ±2 points
 | --- | --- | --- | --- | --- |
 | pr-0.6b-runA | 50 | 31.6 | 596 |  |
 | pr-0.6b-runA | 100 | 66.4 | 428 |  |
+| pr-0.6b-runA | 150 | 68.0 | 362 |  |
+| pr-0.6b-runA | 200 | 66.8 | 409 |  |
+| pr-0.6b-runA | 250 | 69.6 | 385 | yes |
 <!-- END:validation -->
 
 ## 3. Quantization (test200)

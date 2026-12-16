@@ -32,7 +32,7 @@ GPU budget (Kaggle, about 30 h/week): smoke ~0.5 h, baselines ~1 h, Run A a few 
   Acceptance: `llama-server` runs the official Qwen3-0.6B GGUF; `mlc_llm --help` works.
 - [ ] **T11 Web scaffold** *(parallel)* (`08`): Vite + TS app loading the **stock** `Qwen3-0.6B-q4f16_1-MLC` with thinking off, streaming, stats line.
   Acceptance: answers a sample question on the laptop; stats line shows numbers.
-- [ ] **T12 Checkpoint selection for Run A** (`06`): `eval_checkpoints` notebook on `val`.
+- [x] **T12 Checkpoint selection for Run A** (`06`): `eval_checkpoints` notebook on `val`.
   Acceptance: `results/runs/pr-0.6b-runA/best_checkpoint.txt` and `summary.json`.
 
 ## Day 3 — Fri Dec 18: Run B and export
