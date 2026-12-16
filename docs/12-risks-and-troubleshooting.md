@@ -50,6 +50,14 @@ Set `fast_inference=False` and continue with HF generation. Slower but works. No
 - Crash report: `SIGKILL (Code Signature Invalid)`. `codesign -v` on `site-packages/tvm/lib/*.dylib` says "invalid signature (code or signature have been modified)" (mlc-ai-nightly-cpu 0.26.dev246, Dec 16). macOS kills any process that maps those pages.
 - Fix used: run MLC on Kaggle (`training/kaggle/mlc/`, Linux has no such check). Re-signing the dylibs ad hoc would also work but overrides macOS's integrity check; the owner chose Kaggle.
 
+### llama.cpp converter: `'list' object has no attribute 'keys'`
+
+- transformers 5 `tokenizer.save_pretrained` writes `extra_special_tokens` as a list; the converter's transformers 4.57 expects a dict. `merge_lora.py` now copies Qwen's tokenizer files byte for byte (a test checks this).
+
+### MLC `convert_weight`: `missing 1 required positional argument: 'rope_theta'`
+
+- transformers 5 saves `rope_theta` inside `rope_parameters`. `export_mlc.sh` adds the top-level key back. llama.cpp reads the new form (its "Unknown RoPE type: default" warning is harmless: the GGUF has `rope.freq_base = 1000000`). MLC also needs a writable source folder (it writes `model.safetensors.index.json`), so the Kaggle kernel copies the model to `/tmp`.
+
 ### `kaggle kernels push` fails
 
 - 400 errors often mean the `id` slug doesn't match the `title`; keep them consistent.

@@ -39,3 +39,6 @@ def test_merge_matches_adapter(tmp_path):
     assert torch.allclose(out, ref, atol=1e-2)  # merged == adapter, up to FP16 rounding
     orig = AutoTokenizer.from_pretrained(ml.TOKENIZER)
     assert AutoTokenizer.from_pretrained(tmp_path / "merged").chat_template == orig.chat_template
+    from huggingface_hub import hf_hub_download  # byte-identical, so llama.cpp's converter can read it
+    hub_cfg = Path(hf_hub_download(ml.TOKENIZER, "tokenizer_config.json")).read_bytes()
+    assert (tmp_path / "merged" / "tokenizer_config.json").read_bytes() == hub_cfg

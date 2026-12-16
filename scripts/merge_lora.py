@@ -9,7 +9,9 @@ Fewer than 96% identical answers (48/50) exits non-zero BEFORE anything is pushe
 """
 
 import argparse
+import shutil
 import sys
+from pathlib import Path
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -20,16 +22,29 @@ from pocket_reasoner.eval.backends import HFBackend
 from pocket_reasoner.prompt import render_prompt
 
 TOKENIZER = "Qwen/Qwen3-0.6B"  # always the original: the chat template must not change
+TOKENIZER_FILES = ["tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt"]
 
 
-def merge(base: str, adapter: str, out: str) -> None:
-    from peft import PeftModel
+def copy_tokenizer(out: str) -> None:
+    """Copy Qwen's tokenizer files byte for byte instead of tokenizer.save_pretrained:
+    transformers 5 re-serializes tokenizer_config.json (extra_special_tokens as a list),
+    which transformers 4.x in llama.cpp's converter can't read (Dec 16, docs/12)."""
+    from huggingface_hub import snapshot_download
 
+    src = snapshot_download(TOKENIZER, allow_patterns=TOKENIZER_FILES)
+    for name in TOKENIZER_FILES:
+        shutil.copy(Path(src, name), Path(out, name))
+
+
+def merge(base: str, adapter: str | None, out: str) -> None:
     # fp32 for the merge itself so W + BA is rounded once, at save time, not twice.
     model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.float32)
-    model = PeftModel.from_pretrained(model, adapter).merge_and_unload()
+    if adapter:  # no adapter: base gets the same FP16 save, so all GGUFs are built alike
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, adapter).merge_and_unload()
     model.to(torch.float16).save_pretrained(out)  # FP16, the input llama.cpp and MLC expect
-    AutoTokenizer.from_pretrained(TOKENIZER).save_pretrained(out)
+    copy_tokenizer(out)
     print(f"merged -> {out}", flush=True)
 
 
@@ -60,13 +75,15 @@ def push(out: str, repo: str) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", required=True, help="base model the adapter was trained on")
-    ap.add_argument("--adapter", required=True, help="LoRA checkpoint folder")
+    ap.add_argument("--adapter", help="LoRA checkpoint folder; omit to re-save the base alone. "
+                    "Qwen's file stores the tied embedding twice (lm_head == embed_tokens); "
+                    "this drops the copy, so base's GGUF isn't 296 MiB bigger than A/B's")
     ap.add_argument("--out", required=True)
     ap.add_argument("--check", type=int, default=50, help="val problems to compare; 0 skips")
     ap.add_argument("--push", help="HF repo id to upload to (HF_USER is replaced)")
     args = ap.parse_args()
     merge(args.base, args.adapter, args.out)
-    if args.check:
+    if args.check and args.adapter:
         check(args.base, args.adapter, args.out, args.check)
     if args.push:
         push(args.out, args.push)

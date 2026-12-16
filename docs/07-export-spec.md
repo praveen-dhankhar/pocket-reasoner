@@ -16,7 +16,7 @@ Run all of this in the **export env** (`.venv-export`), not the local eval env.
 - The merge check (inside `merge_lora.py`, `--check 50`): generate greedily on 50 `val` prompts with base + adapter vs the saved merged model; at least 48/50 identical answers, else exit before pushing. As built: merges in fp32, saves FP16, always copies the tokenizer from `Qwen/Qwen3-0.6B`. The base + adapter side (`HFBackend`) also merges in fp32, so both sides hold the same weights and the check tests save, config and tokenizer (Dec 16: with an fp16 in-memory merge it scored 47/50 from rounding alone). On Kaggle: `training/kaggle/merge/` (set `RUN`).
 - Upload to `<hf-user>/pocket-reasoner-0.6b-runB` (private until the owner says otherwise).
 
-Do the same for the base model and Run A when you need them in the quantization table (base needs no merge).
+Do the same for the base model and Run A when you need them in the quantization table. Base goes through `merge_lora.py` without `--adapter` (Dec 16): Qwen's file stores the tied embedding twice (`lm_head` == `embed_tokens`), so a direct conversion made base's GGUF 296 MiB bigger than A's and B's; the re-save drops the copy and gives all three the same FP16 path.
 
 ## 2. GGUF with llama.cpp
 

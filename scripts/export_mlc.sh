@@ -7,6 +7,15 @@
 set -euo pipefail
 # `python -m mlc_llm`: the nightly wheel (0.26.dev6) installs no `mlc_llm` console script (MLC docs fallback).
 src=$1 out=$2
+# MLC's Qwen3Config needs a top-level rope_theta; transformers 5 saves it inside rope_parameters
+# (TypeError "missing ... 'rope_theta'", Dec 16). Add it back; transformers 5 still reads the file.
+python - "$src/config.json" <<'PY'
+import json, sys
+cfg = json.load(open(sys.argv[1]))
+if "rope_theta" not in cfg:
+    cfg["rope_theta"] = cfg["rope_parameters"]["rope_theta"]
+    json.dump(cfg, open(sys.argv[1], "w"), indent=2)
+PY
 python -m mlc_llm convert_weight "$src" --quantization q4f16_1 --output "$out"
 python -m mlc_llm gen_config "$src" --quantization q4f16_1 --conv-template qwen3 \
   --context-window-size 40960 --prefill-chunk-size 2048 --output "$out"
