@@ -1,0 +1,23 @@
+{
+  "model_name": "pr-0.6b-runA@checkpoint-100",
+  "backend": "hf",
+  "dataset": "gsm8k",
+  "split": "train",
+  "subset": "val",
+  "limit": null,
+  "n": 500,
+  "accuracy": 0.664,
+  "stderr": 0.0211,
+  "mean_completion_tokens": 427.8,
+  "median_completion_tokens": 344.5,
+  "pct_truncated": 22.0,
+  "pct_unparseable": 22.0,
+  "pct_format_ok": 77.0,
+  "median_latency_s": 2.2,
+  "max_tokens": 768,
+  "temperature": 0.0,
+  "thinking": false,
+  "git_commit": "eee2fb1",
+  "timestamp": "2026-12-16T03:23:00+00:00",
+  "notes": ""
+}

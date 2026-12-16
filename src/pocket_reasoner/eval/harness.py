@@ -13,7 +13,9 @@ from pathlib import Path
 from ..answer import count_answer_lines, is_correct, parse_answer
 from ..prompt import render_prompt
 
-MAX_UNPARSEABLE_PCT = 20.0  # above this it's a prompt/template mismatch, not the model
+# Of the answers that FINISHED: a template mismatch shows up as finished answers with no
+# ANSWER line. Truncated answers are model behaviour, already reported as pct_truncated.
+MAX_UNPARSEABLE_PCT = 20.0
 
 
 def _git_commit() -> str:
@@ -91,9 +93,11 @@ def run_eval(
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
     # Files are written first so a failing run still leaves evidence to read.
-    if summary["pct_unparseable"] > MAX_UNPARSEABLE_PCT:
+    finished = [r for r in rows if r["finish_reason"] != "length"]
+    bad = 100 * sum(r["pred"] is None for r in finished) / max(len(finished), 1)
+    if bad > MAX_UNPARSEABLE_PCT:
         raise RuntimeError(
-            f"{summary['pct_unparseable']}% unparseable (> {MAX_UNPARSEABLE_PCT}%): "
+            f"{bad:.1f}% of finished answers unparseable (> {MAX_UNPARSEABLE_PCT}%): "
             "check the prompt and chat template before blaming the model."
         )
     return summary

@@ -23,6 +23,8 @@ Standard error at accuracy p on n problems: sqrt(p(1 − p)/n). About ±2 points
 <!-- BEGIN:validation -->
 | Run | Checkpoint step | val accuracy | Mean tokens | Chosen |
 | --- | --- | --- | --- | --- |
+| pr-0.6b-runA | 50 | 31.6 | 596 |  |
+| pr-0.6b-runA | 100 | 66.4 | 428 |  |
 <!-- END:validation -->
 
 ## 3. Quantization (test200)

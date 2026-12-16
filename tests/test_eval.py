@@ -20,11 +20,11 @@ class FakeTokenizer:
 
 
 class FakeBackend:
-    def __init__(self, texts):
-        self.texts = texts
+    def __init__(self, texts, finish="stop"):
+        self.texts, self.finish = texts, finish
 
     def generate(self, prompts, max_tokens):
-        return [Generation(t, "stop", 1.0) for t in self.texts]
+        return [Generation(t, self.finish, 1.0) for t in self.texts]
 
 
 META = {"model_name": "fake", "backend": "fake", "dataset": "gsm8k",
@@ -48,6 +48,13 @@ def test_run_eval_fails_loudly_on_unparseable(tmp_path):
     with pytest.raises(RuntimeError, match="unparseable"):
         run_eval(FakeBackend(["no"] * 5), PROBLEMS, FakeTokenizer(), tmp_path, dict(META))
     assert (tmp_path / "summary.json").exists()  # evidence kept
+
+
+def test_truncated_answers_do_not_trip_the_guard(tmp_path):
+    # Cut off at max_tokens = long reasoning, not a template bug: reported, not raised.
+    s = run_eval(FakeBackend(["still thinking"] * 5, finish="length"), PROBLEMS, FakeTokenizer(),
+                 tmp_path, dict(META))
+    assert (s["pct_truncated"], s["pct_unparseable"]) == (100.0, 100.0)
 
 
 def test_summarize_replaces_only_marked_block():

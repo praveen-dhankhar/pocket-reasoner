@@ -89,7 +89,7 @@ For the quantization comparison, also run FP16 on `test200` so all precisions sh
 ## Sanity checks built into the harness
 
 - Print the first rendered prompt in full at the start of every run.
-- Fail loudly if more than 20% of answers are unparseable (prompt or template mismatch, not a model problem).
+- Fail loudly if more than 20% of *finished* answers are unparseable (prompt or template mismatch, not a model problem). Changed Dec 16: Run A checkpoints truncate 22-58% of greedy answers at 768 tokens, which tripped the old all-answers guard although no finished answer lacked an ANSWER line; truncation is reported as `pct_truncated` instead.
 - When comparing Q8_0 to FP16 on the same subset, the first 20 completions should be nearly identical. If not, the prompt or chat template differs between backends.
 
 ## Summaries

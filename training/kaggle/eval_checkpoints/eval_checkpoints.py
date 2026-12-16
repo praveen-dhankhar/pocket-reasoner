@@ -36,7 +36,9 @@ from kaggle_io import MODEL_NAMES, checkpoints, merged_run_a  # noqa: E402
 model_name = MODEL_NAMES[RUN]
 snapshot_download("Qwen/Qwen3-0.6B")  # once, so parallel evals don't race on the cache
 base = "Qwen/Qwen3-0.6B" if RUN == "run_a" else merged_run_a(CODE)  # what the LoRA was trained on
-ckpts = checkpoints(RUN)
+# Skip checkpoints whose results are already committed: a rerun after a crash costs only what's left.
+done = Path(CODE, "results/runs", model_name, "checkpoints")
+ckpts = [c for c in checkpoints(RUN) if not (done / c.name / "summary.json").exists()]
 print("checkpoints:", [c.name for c in ckpts], flush=True)
 
 
