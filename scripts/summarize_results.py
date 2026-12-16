@@ -1,7 +1,7 @@
 """Rebuild the tables in docs/11-results.md from results/**/summary.json.
 
 Only text between <!-- BEGIN:name --> and <!-- END:name --> changes. Tables
-whose results don't exist yet (quant, ondevice, training) are added here by the
+whose results don't exist yet (quant, ondevice) are added here by the
 task that first produces them.
 """
 
@@ -62,10 +62,45 @@ def validation_table() -> str:
     return "\n".join(lines)
 
 
+CONFIGS = {"pr-0.6b-runA": "run_a", "pr-0.6b-runB": "run_b"}  # result folder -> training config
+
+
+def training_table() -> str:
+    """One row per run from its saved trainer_state.json plus the YAML it was trained with."""
+    import yaml
+
+    lines = [
+        "| Run | Base | Steps | LR | Rewards | GPU | Wall time | Notes |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for path in sorted((ROOT / "results" / "runs").glob("*/trainer_state.json")):
+        run = path.parent.name
+        cfg = yaml.safe_load((ROOT / "training" / "configs" / f"{CONFIGS[run]}.yaml").read_text())
+        log = [r for r in json.loads(path.read_text())["log_history"] if "step_time" in r]
+        last = log[-25:]
+
+        def mean(key: str) -> float:
+            return sum(float(r[key]) for r in last) / len(last)
+
+        rewards = list(cfg["rewards"])
+        if "length_reward" in cfg:
+            rewards.append("length({budget}, {alpha})".format(**cfg["length_reward"]))
+        hours = sum(float(r["step_time"]) for r in log) / 3600
+        lines.append(
+            f"| {run} | {Path(cfg['base_model']).name} | {log[-1]['step']} | {cfg['grpo']['learning_rate']} "
+            f"| {', '.join(rewards)} | 1x T4 | {hours:.1f} h (steps only) "
+            f"| last 25 steps: correctness {mean('rewards/correctness_reward/mean'):.2f}, "
+            f"mean length {mean('completions/mean_length'):.0f}, "
+            f"truncated {100 * mean('completions/clipped_ratio'):.0f}% |"
+        )
+    return "\n".join(lines)
+
+
 def main() -> None:
     doc = DOC.read_text()
     doc = replace_block(doc, "accuracy", accuracy_table(load_summaries("baselines", "runs")))
     doc = replace_block(doc, "validation", validation_table())
+    doc = replace_block(doc, "training", training_table())
     DOC.write_text(doc)
     print(f"updated {DOC.relative_to(ROOT)}")
 

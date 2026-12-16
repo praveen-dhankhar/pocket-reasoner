@@ -54,8 +54,11 @@ Standard error at accuracy p on n problems: sqrt(p(1 − p)/n). About ±2 points
 <!-- BEGIN:training -->
 | Run | Base | Steps | LR | Rewards | GPU | Wall time | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| pr-0.6b-runA | Qwen3-0.6B | 250 | 5e-05 | correctness, format | 1x T4 | 1.7 h (steps only) | last 25 steps: correctness 0.73, mean length 417, truncated 15% |
 <!-- END:training -->
 
 ## Notes and observations
 
 - _Add dated notes here: surprising completions, reward-hacking incidents, failed runs and why._
+- **Dec 16, baselines:** thinking on (val200) scores 66.5 vs 45.6 with thinking off (val), but uses ~5x the tokens and 22.5% of answers hit the 768 cap. That is the bar for "accurate *and* concise".
+- **Dec 16, Run A:** sampled completion length rose from ~140 to ~400 tokens within 50 steps, then held; 15-25% of samples were truncated at 768 (docs/06 flags anything above low single digits). Format reward fell from 0.19 to ~0.16, which truncation alone explains (0.2 x 0.82). Late-run samples: 34% contain "Wait" self-checks; wrong answers are mostly truncated mid-recheck, not reward hacks (only 5/640 had more than one ANSWER line). This is the length growth that Run B's length reward targets.
