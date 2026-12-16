@@ -36,7 +36,9 @@ name = MODEL_NAMES[RUN]  # e.g. pr-0.6b-runB
 found = glob.glob(f"{INPUT}/**/{name}/config.json", recursive=True)
 if not found:
     sys.exit(f"no merged {name} under {INPUT}: run the merge kernel with RUN={RUN!r} first")
-src = found[0].rsplit("/", 1)[0]
+src = f"/tmp/{name}"
+# convert_weight writes model.safetensors.index.json next to the weights; /kaggle/input is read-only.
+sh(f"cp -r {found[0].rsplit('/', 1)[0]} {src}")
 out = f"{WORK}/{name.replace('pr-', 'pocket-reasoner-')}-q4f16_1-MLC"  # the Hub repo name (docs/07 §5)
 sh(f"bash {CODE}/scripts/export_mlc.sh {src} {out}")
 sh(f"cat {out}/mlc-chat-config.json | head -40 && du -sh {out}")
