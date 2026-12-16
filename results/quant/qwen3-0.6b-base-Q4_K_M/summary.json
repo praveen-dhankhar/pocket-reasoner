@@ -1,0 +1,23 @@
+{
+  "model_name": "qwen3-0.6b-base-Q4_K_M",
+  "backend": "openai",
+  "dataset": "gsm8k",
+  "split": "test",
+  "subset": "test200",
+  "limit": null,
+  "n": 200,
+  "accuracy": 0.33,
+  "stderr": 0.0332,
+  "mean_completion_tokens": 91.7,
+  "median_completion_tokens": 84.0,
+  "pct_truncated": 0.0,
+  "pct_unparseable": 6.0,
+  "pct_format_ok": 94.0,
+  "median_latency_s": 5.89,
+  "max_tokens": 768,
+  "temperature": 0.0,
+  "thinking": false,
+  "git_commit": "3f04ff0",
+  "timestamp": "2026-12-16T14:18:47+05:30",
+  "notes": "llama.cpp CPU, 4 slots"
+}

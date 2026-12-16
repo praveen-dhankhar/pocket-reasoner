@@ -47,8 +47,8 @@ Standard error at accuracy p on n problems: sqrt(p(1 − p)/n). About ±2 points
 | Build | File size (MB) | Base acc. | Run A acc. | Run B acc. | Run B mean tokens |
 | --- | --- | --- | --- | --- | --- |
 | FP16 | 1143 | 41.0 | 64.5 | 67.0 | 302 |
-| Q8_0 | 610 | 39.5 |  |  |  |
-| Q4_K_M | 378 | 34.0 |  |  |  |
+| Q8_0 | 610 | 39.0 | 63.0 | 69.5 | 294 |
+| Q4_K_M | 378 | 33.0 | 58.0 | 62.5 | 308 |
 | MLC q4f16_1 (browser, 5 samples) |  |  |  |  |  |
 <!-- END:quant -->
 
@@ -86,3 +86,4 @@ Standard error at accuracy p on n problems: sqrt(p(1 − p)/n). About ±2 points
 - **Dec 16, GGUF pipeline check (docs/07 sanity):** base f16 GGUF via `llama-server` vs HF FP16 on the first 50 test200 problems: 50/50 identical answers, 48/50 identical text (the 2 differ in markdown only). So prompt, template and conversion are right, and any Q8_0/Q4_K_M drop is quantization. A first look: base Q4_K_M got 34% -> 26% on those 50 (only 19/50 identical answers).
 - **Dec 16, final FP16 test numbers:** test500: base 43.4, Run A 65.8 (410 tokens, 19.8% truncated), Run B 69.2 (309 tokens, 7.8% truncated). Run B is ahead of Run A by 3.4 points (~1.6 SE) with 25% fewer tokens; on test200 67.0 vs 64.5. Same ordering as on val, so the val choice held up.
 - **Dec 16, MLC build:** Run B converted to q4f16_1 on a Kaggle T4 (336 MB; settings match the prebuilt WebLLM Qwen3-0.6B library). Took four fixes: no `mlc_llm` console script, read-only input, `rope_theta` format, and an `apache-tvm-ffi` version the nightly wheel doesn't cap (docs/12).
+- **Dec 16, quantized test200 (llama.cpp CPU, 4 threads, 4 slots):** Q8_0 costs base/A/B -2.0/-1.5/+2.5 points vs FP16, all inside the ±3.4-point SE on 200; Q4_K_M costs -8.0/-6.5/-4.5. Run B stays the best model at every precision, and its length gain survives (Q4_K_M 308 tokens vs Run A Q4_K_M 442, 23.5% truncated). Answer agreement with FP16 (same parsed answer, right or wrong): Q8_0 149/156/156 of 200 (base/A/B), first 20: 14/15/16; Q4_K_M 83/129/123, first 20: 6/13/11. Identical full text is rare (Q8_0 base 85/200, A 17, B 24): greedy decoding flips at the first near-tied token and the long chains then diverge, and longer outputs diverge more. The f16 check above (50/50 answers) shows the pipeline itself is exact, so this is quantization noise, not a bug. Threads: every row ran with `-t 4`; an earlier 8-thread pass scored base Q8_0 39.5 vs 39.0, one problem, from float summation order.

@@ -1,0 +1,23 @@
+{
+  "model_name": "pr-0.6b-runA-Q4_K_M",
+  "backend": "openai",
+  "dataset": "gsm8k",
+  "split": "test",
+  "subset": "test200",
+  "limit": null,
+  "n": 200,
+  "accuracy": 0.58,
+  "stderr": 0.0349,
+  "mean_completion_tokens": 442.3,
+  "median_completion_tokens": 366.5,
+  "pct_truncated": 23.5,
+  "pct_unparseable": 24.0,
+  "pct_format_ok": 76.0,
+  "median_latency_s": 26.416,
+  "max_tokens": 768,
+  "temperature": 0.0,
+  "thinking": false,
+  "git_commit": "3f04ff0",
+  "timestamp": "2026-12-16T18:43:17+05:30",
+  "notes": "llama.cpp CPU, 4 slots"
+}

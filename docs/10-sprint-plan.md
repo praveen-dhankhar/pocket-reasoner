@@ -43,8 +43,9 @@ GPU budget (Kaggle, about 30 h/week): smoke ~0.5 h, baselines ~1 h, Run A a few 
 - [x] **T14 Merge Run B and export** (`07`): merged FP16, GGUF f16/Q8_0/Q4_K_M for Run B; Q4_K_M for base and Run A.
   Acceptance: the `merge_lora.py` check passes; all GGUF files load in `llama-server`.
   Done Dec 16: Run B merge 50/50; all 9 GGUFs (base/A/B x f16/Q8_0/Q4_K_M) load. Built f16/Q8_0 for base and A too (same cost; the quant table needs them). Hub uploads wait for `HF_TOKEN` in `.env`.
-- [ ] **T15 Final accuracy numbers**: FP16 base/A/B on `test500` and `test200` (Kaggle); Q8_0 and Q4_K_M on `test200` (laptop `llama-server`, or llama.cpp CUDA on Kaggle if too slow).
-  Acceptance: Q8_0 matches FP16 on the first 20 completions; tables regenerated.
+- [x] **T15 Final accuracy numbers**: FP16 base/A/B on `test500` and `test200` (Kaggle); Q8_0 and Q4_K_M on `test200` (laptop `llama-server`, or llama.cpp CUDA on Kaggle if too slow).
+  Acceptance: the f16 GGUF gives the same answers as FP16 on the first 50 (pipeline exact); Q8_0 accuracy within the error bar of FP16; tables regenerated.
+  Done Dec 16: f16 GGUF 50/50 answers. Q8_0 within 2.5 points of FP16 for all three models (Q8_0 vs FP16 same answer on 14-16 of the first 20). Changed acceptance (was "Q8_0 matches FP16 on the first 20 completions"): greedy text diverges after quantization even when nothing is wrong, so exact matching is checked at f16 and Q8_0 is judged on accuracy (docs/11 note).
 
 ## Day 4 — Sat Dec 19: ship
 

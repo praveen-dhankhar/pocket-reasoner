@@ -23,14 +23,16 @@ Greedy decoding, thinking mode off, 768-token cap, FP16. Checkpoints were chosen
 
 ## Does it survive 4-bit quantization?
 
+Mostly. At 8 bits every model is within noise of FP16. At 4 bits (Q4_K_M, 378 MB) Run B loses 4.5 points but stays the best model and keeps its short answers (308 tokens vs Run A's 442); Run A loses 6.5 and base 8. Error bar is about ±3.4 points on 200 problems.
+
 Same 200 test problems at each precision. FP16 is the PyTorch model; Q8_0 and Q4_K_M are llama.cpp GGUF files served by `llama-server`.
 
 <!-- BEGIN:quant -->
 | Build | File size (MB) | Base acc. | Run A acc. | Run B acc. | Run B mean tokens |
 | --- | --- | --- | --- | --- | --- |
 | FP16 | 1143 | 41.0 | 64.5 | 67.0 | 302 |
-| Q8_0 | 610 | 39.5 |  |  |  |
-| Q4_K_M | 378 | 34.0 |  |  |  |
+| Q8_0 | 610 | 39.0 | 63.0 | 69.5 | 294 |
+| Q4_K_M | 378 | 33.0 | 58.0 | 62.5 | 308 |
 | MLC q4f16_1 (browser, 5 samples) |  |  |  |  |  |
 <!-- END:quant -->
 
