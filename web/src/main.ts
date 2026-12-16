@@ -2,8 +2,23 @@ import * as webllm from "@mlc-ai/web-llm";
 import { SYSTEM_PROMPT } from "./prompt";
 import { SAMPLES } from "./samples";
 
-// T11: the stock model. T17 switches to the Run B build (docs/08 "Model registration").
-const MODEL_ID = "Qwen3-0.6B-q4f16_1-MLC";
+// Run B, quantized by MLC (docs/07 §4), run by the PREBUILT Qwen3-0.6B WebGPU library:
+// fine-tuning changed weights, not the architecture (docs/08 "Model registration").
+const MODEL_ID = "pocket-reasoner-0.6b-runB-q4f16_1-MLC";
+// Where the weights live: the Hub repo for the deployed site (web/.env.production), or a
+// local copy for testing before upload (web/README.md). WebLLM wants an absolute URL.
+const MODEL_URL = import.meta.env.VITE_MODEL_URL;
+const base = webllm.prebuiltAppConfig.model_list.find((m) => m.model_id === "Qwen3-0.6B-q4f16_1-MLC")!;
+const appConfig: webllm.AppConfig = {
+  model_list: [
+    {
+      model: new URL(MODEL_URL ?? ".", location.href).href,
+      model_id: MODEL_ID,
+      model_lib: base.model_lib,
+      required_features: ["shader-f16"],
+    },
+  ],
+};
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const status = $("status");
@@ -20,6 +35,10 @@ for (const s of SAMPLES) {
 }
 
 async function main(): Promise<void> {
+  if (!MODEL_URL) {
+    status.textContent = "Build error: VITE_MODEL_URL is not set (see web/README.md).";
+    return;
+  }
   const adapter = await navigator.gpu?.requestAdapter();
   if (!adapter || !adapter.features.has("shader-f16")) {
     status.textContent =
@@ -31,7 +50,7 @@ async function main(): Promise<void> {
   const engine = await webllm.CreateWebWorkerMLCEngine(
     new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
     MODEL_ID,
-    { initProgressCallback: (p) => (status.textContent = p.text) },
+    { appConfig, initProgressCallback: (p) => (status.textContent = p.text) },
   );
   status.textContent = "Model ready. Later visits load it from the browser cache.";
   ask.disabled = false;

@@ -22,3 +22,7 @@ web/dist/
 
 # local llama.cpp checkout and build (docs/07 §2), never committed
 llama.cpp/
+
+# web: local MLC copy and env for testing before the Hub upload (web/README.md)
+web/local-models/
+web/.env*.local
