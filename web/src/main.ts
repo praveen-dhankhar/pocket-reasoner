@@ -24,6 +24,8 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const status = $("status");
 const question = $<HTMLTextAreaElement>("question");
 const ask = $<HTMLButtonElement>("ask");
+const bench = $<HTMLButtonElement>("bench");
+const copy = $<HTMLButtonElement>("copy");
 const output = $("output");
 const stats = $("stats");
 
@@ -53,20 +55,19 @@ async function main(): Promise<void> {
     { appConfig, initProgressCallback: (p) => (status.textContent = p.text) },
   );
   status.textContent = "Model ready. Later visits load it from the browser cache.";
-  ask.disabled = false;
+  const gpu = adapter.info ? { vendor: adapter.info.vendor, architecture: adapter.info.architecture } : null;
+  let lastRun: object[] = [];
 
-  ask.onclick = async () => {
-    ask.disabled = true;
+  // One greedy answer, streamed into the page; returns the stats line docs/08 asks for.
+  async function solve(text: string, questionId: number | null) {
     output.textContent = "";
-    stats.textContent = "";
     const t0 = performance.now();
     let firstTokenMs = 0;
     let usage: webllm.CompletionUsage | undefined;
-
     const chunks = await engine.chat.completions.create({
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: question.value.trim() },
+        { role: "user", content: text.trim() },
       ],
       temperature: 0, // greedy, same as the eval harness
       repetition_penalty: 1.0, // plain argmax, same as the harness
@@ -83,13 +84,57 @@ async function main(): Promise<void> {
       output.textContent += delta;
       if (chunk.usage) usage = chunk.usage;
     }
-
-    const totalS = (performance.now() - t0) / 1000;
-    const tokS = usage?.extra?.decode_tokens_per_s ?? 0;
+    const stat = {
+      device: navigator.userAgent,
+      gpu,
+      model: MODEL_ID,
+      question_id: questionId,
+      ttft_ms: Math.round(firstTokenMs),
+      tok_s: +(usage?.extra?.decode_tokens_per_s ?? 0).toFixed(1),
+      total_ms: Math.round(performance.now() - t0),
+      completion_tokens: usage?.completion_tokens ?? 0,
+    };
     stats.textContent =
-      `First token ${firstTokenMs.toFixed(0)} ms · decode ${tokS.toFixed(1)} tok/s · ` +
-      `total ${totalS.toFixed(1)} s · ${usage?.completion_tokens ?? 0} tokens`;
-    ask.disabled = false;
+      `First token ${stat.ttft_ms} ms · decode ${stat.tok_s} tok/s · ` +
+      `total ${(stat.total_ms / 1000).toFixed(1)} s · ${stat.completion_tokens} tokens`;
+    return stat;
+  }
+
+  const buttons = [ask, bench];
+  const busy = (on: boolean) => buttons.forEach((b) => (b.disabled = on));
+  busy(false);
+
+  ask.onclick = async () => {
+    busy(true);
+    const sample = SAMPLES.find((s) => s.question === question.value);
+    lastRun = [await solve(question.value, sample?.id ?? null)];
+    copy.disabled = false;
+    busy(false);
+  };
+
+  // The five samples back to back: the number friends send back from their phones.
+  bench.onclick = async () => {
+    busy(true);
+    lastRun = [];
+    for (const s of SAMPLES) {
+      question.value = s.question;
+      lastRun.push(await solve(s.question, s.id));
+    }
+    const median = (xs: number[]) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+    const runs = lastRun as { total_ms: number; tok_s: number }[];
+    stats.textContent =
+      `Benchmark, ${runs.length} questions: median time to answer ` +
+      `${(median(runs.map((r) => r.total_ms)) / 1000).toFixed(1)} s · median decode ` +
+      `${median(runs.map((r) => r.tok_s)).toFixed(1)} tok/s. Press Copy stats and send it back.`;
+    copy.disabled = false;
+    busy(false);
+  };
+
+  // One JSON line per answer; the owner appends them to results/web/phone_stats.jsonl.
+  copy.onclick = async () => {
+    await navigator.clipboard.writeText(lastRun.map((r) => JSON.stringify(r)).join("\n"));
+    copy.textContent = "Copied";
+    setTimeout(() => (copy.textContent = "Copy stats"), 1500);
   };
 }
 

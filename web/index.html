@@ -18,9 +18,18 @@
     <p id="status">Checking WebGPU…</p>
     <div id="samples"></div>
     <textarea id="question" rows="5" placeholder="A grade-school math word problem"></textarea>
-    <p><button id="ask" disabled>Solve</button></p>
+    <p>
+      <button id="ask" disabled>Solve</button>
+      <button id="bench" disabled>Run benchmark</button>
+      <button id="copy" disabled>Copy stats</button>
+    </p>
     <div id="output"></div>
     <p id="stats"></p>
+    <p id="about">
+      Qwen3-0.6B trained with reinforcement learning (GRPO) on grade-school math to answer more
+      accurately in fewer tokens, then quantized to 4 bits. About 340 MB, downloaded once.
+      <a href="https://github.com/praveen-dhankhar/pocket-reasoner">Code and results</a>.
+    </p>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
