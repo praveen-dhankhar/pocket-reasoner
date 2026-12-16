@@ -29,7 +29,7 @@ GPU budget (Kaggle, about 30 h/week): smoke ~0.5 h, baselines ~1 h, Run A a few 
 - [x] **T9 Run A** (250 steps on Kaggle).
   Acceptance: finishes or resumes cleanly; checkpoints in the notebook output; reward and length curves saved; 10 sampled completions read and look sane.
 - [ ] **T10 Build llama.cpp and the MLC env locally** *(parallel)* (`07`).
-  Acceptance: `llama-server` runs the official Qwen3-0.6B GGUF; `mlc_llm --help` works.
+  Acceptance: `llama-server` runs a Qwen3-0.6B GGUF; `mlc_llm --help` works. (Dec 16: the GGUF is base Qwen3-0.6B converted locally, which T14 needs anyway and also tests the converter; MLC runs in the Kaggle `mlc` kernel because the macOS wheels fail code signing, docs/12.)
 - [ ] **T11 Web scaffold** *(parallel)* (`08`): Vite + TS app loading the **stock** `Qwen3-0.6B-q4f16_1-MLC` with thinking off, streaming, stats line.
   Acceptance: answers a sample question on the laptop; stats line shows numbers.
 - [x] **T12 Checkpoint selection for Run A** (`06`): `eval_checkpoints` notebook on `val`.

@@ -45,6 +45,11 @@ Set `fast_inference=False` and continue with HF generation. Slower but works. No
 
 - Kaggle's image has torchao 0.10; peft refuses to load a LoRA while torchao < 0.16 is installed. The eval and merge kernels run `pip uninstall -y torchao` (we don't use it).
 
+### `import tvm` / `mlc_llm` dies with exit 137 on macOS
+
+- Crash report: `SIGKILL (Code Signature Invalid)`. `codesign -v` on `site-packages/tvm/lib/*.dylib` says "invalid signature (code or signature have been modified)" (mlc-ai-nightly-cpu 0.26.dev246, Dec 16). macOS kills any process that maps those pages.
+- Fix used: run MLC on Kaggle (`training/kaggle/mlc/`, Linux has no such check). Re-signing the dylibs ad hoc would also work but overrides macOS's integrity check; the owner chose Kaggle.
+
 ### `kaggle kernels push` fails
 
 - 400 errors often mean the `id` slug doesn't match the `title`; keep them consistent.

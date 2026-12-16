@@ -64,7 +64,7 @@ What to look for: Liu et al. report W8A8/W4A16 can be near-lossless and that RL-
 
 ## 4. MLC build for WebLLM
 
-Install MLC LLM per https://llm.mlc.ai/docs/install/mlc_llm.html (CPU build is enough here).
+Install MLC LLM per https://llm.mlc.ai/docs/install/mlc_llm.html (CPU build is enough here). As built, this runs on Kaggle in `training/kaggle/mlc/` (set `RUN`, CPU only): the macOS wheels fail code signing (docs/12). The laptop downloads the MLC folder and uploads it.
 
 ```bash
 # scripts/export_mlc.sh

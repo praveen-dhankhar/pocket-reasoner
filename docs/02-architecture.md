@@ -45,7 +45,8 @@ pocket-reasoner/
 │       ├── run_a/
 │       ├── run_b/
 │       ├── eval_checkpoints/
-│       └── merge/
+│       ├── merge/
+│       └── mlc/            # MLC q4f16_1 conversion (CPU kernel; macOS wheels broken)
 ├── tests/
 │   ├── test_answer.py
 │   ├── test_rewards.py
