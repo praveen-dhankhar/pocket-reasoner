@@ -67,12 +67,12 @@ mlc_llm convert_weight build/pr-0.6b-runB --quantization q4f16_1 \
   -o build/mlc/pocket-reasoner-0.6b-runB-q4f16_1-MLC
 mlc_llm gen_config build/pr-0.6b-runB --quantization q4f16_1 \
   --conv-template qwen3 \
-  --context-window-size 4096 --prefill-chunk-size 1024 \
+  --context-window-size 40960 --prefill-chunk-size 2048 \
   -o build/mlc/pocket-reasoner-0.6b-runB-q4f16_1-MLC
 ```
 
 - **Reuse WebLLM's prebuilt model library.** Fine-tuning doesn't change the architecture, so the prebuilt Qwen3-0.6B q4f16_1 WebGPU library works with our weights ([MLC: convert weights](https://llm.mlc.ai/docs/compilation/convert_weights.html)). In the web app, take `model_lib` from the `Qwen3-0.6B-q4f16_1-MLC` entry in `webllm.prebuiltAppConfig.model_list`.
-- The `context_window_size` and `prefill_chunk_size` in `mlc-chat-config.json` must match what that prebuilt library was compiled with. Read them from the prebuilt `mlc-ai/Qwen3-0.6B-q4f16_1-MLC` repo's `mlc-chat-config.json` and use the same values.
+- The `context_window_size` and `prefill_chunk_size` in `mlc-chat-config.json` must match what that prebuilt library was compiled with. Read them from the prebuilt `mlc-ai/Qwen3-0.6B-q4f16_1-MLC` repo's `mlc-chat-config.json` and use the same values. (Read Dec 16 2026: `context_window_size` 40960, `prefill_chunk_size` 2048, conv template `qwen3`; the example above used to say 4096/1024.)
 - Check the conversation template name against `mlc_llm gen_config --help` and the prebuilt repo's config; use whatever the prebuilt Qwen3 build uses.
 - Compile your own library (`mlc_llm compile ... --device webgpu`, needs Emscripten) only if the prebuilt one refuses to load the weights.
 - Upload the folder to `<hf-user>/pocket-reasoner-0.6b-runB-q4f16_1-MLC`. This repo must be **public** for the browser to fetch it; ask the owner first.
