@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-RUNS = ["base", "run_a"]  # add "run_b" once the merge kernel has run with RUN="run_b" (T14)
+RUNS = ["base", "run_a", "run_b"]  # done ones are skipped (committed results)
 SUBSETS = ["test500", "test200"]
 REPO = "https://github.com/praveen-dhankhar/pocket-reasoner.git"
 CODE = "/tmp/pocket-reasoner"  # outside /kaggle/working so it isn't saved as output
